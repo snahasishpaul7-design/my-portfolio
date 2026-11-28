@@ -221,22 +221,19 @@ img,canvas,iframe{max-width:100%}
 
 <style id="portfolio-professional-polish">
 /* Keep the existing dark palette and section order; reduce effects that compete with the work. */
-#bg,#floaters,#cur,#cur2,body::before,.hero-visual::before,.hero-visual::after,.contact-orb,.contact-ring{display:none!important}
+body::before,.hero-visual::before,.hero-visual::after,.contact-orb,.contact-ring{display:none!important}
 #prog{background:var(--a)!important;box-shadow:none!important}
 body{background:var(--bg)!important;color:var(--fg)!important}
 .site-header{background:rgba(5,6,15,.96)!important;border-bottom:1px solid var(--bd)!important;backdrop-filter:none!important;box-shadow:none!important}
-.gradient-text,h1 span{background:none!important;background-image:none!important;color:var(--a)!important;-webkit-text-fill-color:var(--a)!important;text-shadow:none!important;animation:none!important}
 h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
 #home h1{font-size:clamp(2.5rem,6vw,4.5rem)!important;line-height:1.12!important}
 #home .tag,.eyebrow,.section-number,.experience-index,.project-type,.art-label{letter-spacing:0!important;text-transform:none!important;font-weight:500!important}
 #home .tag{color:var(--a)!important}
-.hero-portrait{box-shadow:none!important;filter:none!important;transform:none!important;border-color:rgba(0,245,212,.42)!important}
-.btn,.button,.project-tags span,.filters button{border-radius:10px!important;box-shadow:none!important;transition:color .16s ease,border-color .16s ease,background-color .16s ease!important}
+.hero-portrait{border-color:rgba(0,245,212,.42)!important}
+.btn,.button,.project-tags span,.filters button{border-radius:10px!important;transition:color .16s ease,border-color .16s ease,background-color .16s ease,transform .16s ease,box-shadow .2s ease!important}
 .btn.fill,.button-primary{background:var(--a)!important;color:#031018!important;border:1px solid var(--a)!important;box-shadow:none!important}
-.btn:hover,.button:hover,.project-card:hover{transform:none!important;box-shadow:none!important}
-.card,.project-card,.experience-card,.stat,.viz,.term{backdrop-filter:none!important;box-shadow:none!important}
-.card::before,.project-card::before{display:none!important}.card,.experience-card,.stat,.viz,.term{border-color:var(--bd)!important}
-#project-grid .project-card,#project-grid .project-card:link,#project-grid .project-card:visited{background:var(--card)!important;border-color:var(--bd)!important;border-radius:16px!important;transform:none!important;transition:border-color .16s ease,background-color .16s ease!important}#project-grid .project-card:hover{border-color:rgba(0,245,212,.35)!important;background:rgba(255,255,255,.07)!important}
+.card,.project-card,.experience-card,.stat,.viz,.term{backdrop-filter:none!important;border-color:var(--bd)!important}
+#project-grid .project-card,#project-grid .project-card:link,#project-grid .project-card:visited{background:var(--card)!important;border-color:var(--bd)!important;border-radius:16px!important;transition:transform .16s ease,box-shadow .2s ease,border-color .16s ease,background-color .16s ease!important}#project-grid .project-card:hover{border-color:rgba(0,245,212,.35)!important;background:rgba(255,255,255,.07)!important}
 #project-grid .project-art{border-radius:12px!important;overflow:hidden!important}
 #project-grid .project-type{color:var(--a)!important}
 .project-tags span{border-radius:6px!important;letter-spacing:0!important}
@@ -244,7 +241,6 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
 :focus-visible{outline:2px solid var(--a)!important;outline-offset:3px!important}
 .site-header .logo,.logo,.wordmark,.wordmark-icon{text-shadow:none!important;filter:none!important}
 #home .typed{font-family:inherit!important;font-size:18px!important;letter-spacing:0!important;color:var(--muted)!important}
-#home .typed::after{content:none!important;display:none!important;animation:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 @media(max-width:760px){
   section,.about,.experience-section,#skills,.work,.credentials,#lab,.contact{
@@ -435,7 +431,19 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mouse = {x:-999,y:-999};
 addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});
 
-/* Custom cursor decoration removed for accessibility and a quieter interface. */
+/* ---------- Custom cursor ---------- */
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let cx=0,cy=0;
+(function curLoop(){
+  cx+=(mouse.x-cx)*.15;cy+=(mouse.y-cy)*.15;
+  cur.style.transform=`translate(${mouse.x}px,${mouse.y}px)`;
+  cur2.style.transform=`translate(${cx}px,${cy}px)`;
+  requestAnimationFrame(curLoop);
+})();
+document.querySelectorAll('a,button,.card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>cur2.classList.add('big'));
+  el.addEventListener('mouseleave',()=>cur2.classList.remove('big'));
+});
 
 /* ---------- Floating binary particles (cursor repel + click burst) ---------- */
 const bg=document.getElementById('bg'),ctx=bg.getContext('2d');
@@ -452,7 +460,7 @@ function mk(x,y,burst){
     a:.15+Math.random()*.6,ph:Math.random()*6.28,life:burst?1:null};
 }
 addEventListener('resize',resize);resize();
-// No click-burst decoration; keep the page responsive and content-focused.
+addEventListener('click',e=>{for(let i=0;i<30;i++)parts.push(mk(e.clientX,e.clientY,true));});
 let t=0;
 function draw(){
   t+=.01;
@@ -478,11 +486,19 @@ function draw(){
   ctx.shadowBlur=0;ctx.globalAlpha=1;
   requestAnimationFrame(draw);
 }
-// Decorative background animation disabled for a quieter portfolio.
+if(!reduce)draw();
 
 /* ---------- Typing effect ---------- */
-const typed=document.getElementById('typed');
-typed.textContent='Python · Data analytics · software development';
+/* ---------- Typing effect ---------- */
+const lines=['Data Analysis','Working with Data','Aspiring Machine Learning Engineer'];
+const typed=document.getElementById('typed');let li=0,ci=0,del=false;
+(function type(){
+  const w=lines[li];
+  typed.textContent='> '+w.slice(0,ci);
+  if(!del&&ci===w.length){del=true;return setTimeout(type,1400);}
+  if(del&&ci===0){del=false;li=(li+1)%lines.length;}
+  ci+=del?-1:1;setTimeout(type,del?40:90);
+})();
 
 /* ---------- Scroll reveal + counters ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{
@@ -542,7 +558,7 @@ function showSel(){
   document.getElementById('pb').style.width=skills[sel][2]+'%';
   document.getElementById('pp').textContent=skills[sel][2]+'%';
 }
-// Keep the skills graph interactive without looping pulse decorations.
+setInterval(()=>{if(links.length)pulses.push({l:links[Math.random()*links.length|0],t:0});},350);
 function nloop(){
   nc.clearRect(0,0,NW,NH);
   const light=document.body.classList.contains('light');
@@ -550,7 +566,7 @@ function nloop(){
   nodes.forEach((n,i)=>{
     if(i===drag)return;
     // spring back to home, with a gentle float
-    const tx=n.hx,ty=n.hy;
+    const tx=n.hx+Math.sin(T*.8+n.ph)*14,ty=n.hy+Math.cos(T*.7+n.ph)*14;
     n.vx+=(tx-n.x)*.035;n.vy+=(ty-n.y)*.035;
     nodes.forEach((m,j)=>{if(i===j)return;const dx=n.x-m.x,dy=n.y-m.y,d=Math.hypot(dx,dy)||1;if(d<90){n.vx+=dx/d*(90-d)*.02;n.vy+=dy/d*(90-d)*.02;}});
     if(drag>=0){ // connected nodes get pulled along the elastic connector
