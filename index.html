@@ -117,8 +117,7 @@ html{scroll-padding-top:90px!important}
   #boot.off{opacity:0;visibility:hidden}
   #boot pre{font-size:clamp(.8rem,2vw,1.1rem);line-height:1.8}
   nav a.act{color:var(--a);opacity:1;text-shadow:0 0 10px var(--a)}
-  #panel{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}  #panel>div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 20px;backdrop-filter:blur(10px)}  .bar{height:8px;border-radius:8px;background:var(--bd);margin-top:10px;overflow:hidden}
-  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+  #panel{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:14px}  #panel>div{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px 20px;backdrop-filter:blur(10px)}  .bar{height:8px;border-radius:8px;background:var(--bd);margin-top:10px;overflow:hidden}  .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a),var(--b));transition:width .8s cubic-bezier(.2,.8,.2,1)}
   .term{background:rgba(0,0,0,.65);border:1px solid var(--bd);border-radius:18px;overflow:hidden;font-family:Consolas,monospace;max-width:860px;backdrop-filter:blur(12px)}
   .term .top{display:flex;gap:8px;padding:12px 16px;background:rgba(255,255,255,.06)}
   .term .top i{width:12px;height:12px;border-radius:50%;background:#ff5f56}.term .top i:nth-child(2){background:#ffbd2e}.term .top i:nth-child(3){background:#27c93f}
@@ -237,8 +236,7 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
 .btn.fill,.button-primary{background:var(--a)!important;color:#031018!important;border:1px solid var(--a)!important;box-shadow:none!important}
 .btn:hover,.button:hover,.project-card:hover{transform:none!important;box-shadow:none!important}
 .card,.project-card,.experience-card,.stat,.viz,.term{backdrop-filter:none!important;box-shadow:none!important}
-.card::before,.project-card::before{display:none!important}
-.card,.experience-card,.stat,.viz,.term{border-color:var(--bd)!important}
+.card::before,.project-card::before{display:none!important}.card,.experience-card,.stat,.viz,.term{border-color:var(--bd)!important}
 #project-grid .project-card,#project-grid .project-card:link,#project-grid .project-card:visited{background:var(--card)!important;border-color:var(--bd)!important;border-radius:16px!important;transform:none!important;transition:border-color .16s ease,background-color .16s ease!important}
 #project-grid .project-card:hover{border-color:rgba(0,245,212,.35)!important;background:rgba(255,255,255,.07)!important}
 #project-grid .project-art{border-radius:12px!important;overflow:hidden!important}
@@ -357,8 +355,7 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
           <a class="project-card" data-category="apps" href="https://github.com/snahasishpaul7-design/python-projects" target="_blank" rel="noreferrer">
             <div class="project-art art-python"><div class="code-card"><span class="code-prompt">&gt;_</span><div><b>python</b><br /><i>print</i>(<em>"keep learning"</em>)<span class="code-cursor"></span></div></div><span class="art-label">08 / BEGINNER PROJECTS</span></div>
             <div class="project-info"><div><span class="project-type">PYTHON PRACTICE PROJECTS</span><h3>Python Mini Apps</h3><p>A set of beginner programs including student and employee tools, a chatbot, quiz, converter, and games.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>Python</span><span>Problem solving</span><span>Mini apps</span></div>
-          </a>
-          <a class="project-card" data-category="coursework" href="https://github.com/snahasishpaul7-design/autocad-academic-project" target="_blank" rel="noreferrer">
+          </a>          <a class="project-card" data-category="coursework" href="https://github.com/snahasishpaul7-design/autocad-academic-project" target="_blank" rel="noreferrer">
             <div class="project-art art-plan"><div class="plan-drawing"><span></span><i></i><b></b><em></em></div><span class="art-label">09 / CADD COURSEWORK</span></div>
             <div class="project-info"><div><span class="project-type">UNIVERSITY ASSIGNMENT</span><h3>AutoCAD CADD Assignment</h3><p>Academic CADD assignment materials and submitted solution files from my coursework.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>AutoCAD</span><span>CADD</span><span>Coursework</span></div>
           </a>
@@ -444,18 +441,11 @@ function draw(){
   ctx.shadowBlur=0;ctx.globalAlpha=1;
   requestAnimationFrame(draw);
 }
-if(!reduce)draw();
+// Decorative background animation disabled for a quieter portfolio.
 
 /* ---------- Typing effect ---------- */
-const lines=['Data Analysis','Working with Data','Aspiring Machine Learning Engineer'];
-const typed=document.getElementById('typed');let li=0,ci=0,del=false;
-(function type(){
-  const w=lines[li];
-  typed.textContent='> '+w.slice(0,ci);
-  if(!del&&ci===w.length){del=true;return setTimeout(type,1400);}
-  if(del&&ci===0){del=false;li=(li+1)%lines.length;}
-  ci+=del?-1:1;setTimeout(type,del?40:90);
-})();
+const typed=document.getElementById('typed');
+typed.textContent='Python · Data analytics · software development';
 
 /* ---------- Scroll reveal + counters ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{
@@ -477,7 +467,6 @@ document.querySelectorAll('.card').forEach(c=>{
   });
   c.addEventListener('mouseleave',()=>c.style.transform='');
 });
-
 /* ---------- Skills constellation (elastic springs, pulses, click for details) ---------- */
 const net=document.getElementById('net'),nc=net.getContext('2d');
 const skills=[
@@ -517,7 +506,7 @@ function showSel(){
   document.getElementById('pb').style.width=skills[sel][2]+'%';
   document.getElementById('pp').textContent=skills[sel][2]+'%';
 }
-setInterval(()=>{if(links.length)pulses.push({l:links[Math.random()*links.length|0],t:0});},350);
+// Keep the skills graph interactive without looping pulse decorations.
 function nloop(){
   nc.clearRect(0,0,NW,NH);
   const light=document.body.classList.contains('light');
@@ -525,7 +514,7 @@ function nloop(){
   nodes.forEach((n,i)=>{
     if(i===drag)return;
     // spring back to home, with a gentle float
-    const tx=n.hx+Math.sin(T*.8+n.ph)*14,ty=n.hy+Math.cos(T*.7+n.ph)*14;
+    const tx=n.hx,ty=n.hy;
     n.vx+=(tx-n.x)*.035;n.vy+=(ty-n.y)*.035;
     nodes.forEach((m,j)=>{if(i===j)return;const dx=n.x-m.x,dy=n.y-m.y,d=Math.hypot(dx,dy)||1;if(d<90){n.vx+=dx/d*(90-d)*.02;n.vy+=dy/d*(90-d)*.02;}});
     if(drag>=0){ // connected nodes get pulled along the elastic connector
@@ -597,7 +586,6 @@ document.querySelectorAll('.btn').forEach(b=>{
     b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`;});
   b.addEventListener('mouseleave',()=>b.style.transform='');
 });
-
 /* ---------- Scroll progress + active nav ---------- */
 const prog=document.getElementById('prog'),secs=[...document.querySelectorAll('section')],navA=[...document.querySelectorAll('nav a')];
 addEventListener('scroll',()=>{
