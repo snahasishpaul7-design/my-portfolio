@@ -443,6 +443,23 @@ document.querySelectorAll("[data-filter]").forEach((button) => button.addEventLi
   });
 }));
 
+function addSuperstoreProjectCard() {
+  const grid = document.querySelector("#project-grid");
+  if (!grid || projectCards.some((card) => card.href.endsWith("/superstore-sales-dashboard"))) return;
+  const card = document.createElement("a");
+  card.className = "project-card new-repository";
+  card.dataset.category = "ai-data";
+  card.href = "https://github.com/snahasishpaul7-design/superstore-sales-dashboard";
+  card.target = "_blank";
+  card.rel = "noreferrer";
+  card.innerHTML = `<div class="project-art art-new"><img src="assets/projects/superstore-sales-preview.svg?v=20261128b" alt="Preview matching the Superstore Streamlit dashboard output" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:10px" /><span class="art-label">SUPERSTORE SALES DASHBOARD</span></div><div class="project-info"><div><span class="project-type">Interactive data app · sales &amp; profit analysis</span><h3>Superstore Sales Analytics Dashboard</h3><p>A Streamlit dashboard built with Python, pandas, and Plotly to explore Superstore sales, profit, category and regional performance, and monthly trends.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>Python</span><span>Streamlit</span><span>Pandas</span><span>Plotly</span></div>`;
+  grid.append(card);
+  projectCards.push(card);
+  document.querySelector("#project-count").textContent = String(projectCards.length);
+}
+
+addSuperstoreProjectCard();
+
 async function showNewPublicRepositories() {
   try {
     const response = await fetch("https://api.github.com/users/snahasishpaul7-design/repos?type=owner&sort=updated&per_page=100");
