@@ -466,7 +466,7 @@ async function showNewPublicRepositories() {
             type: "Interactive data app · sales & profit analysis",
             description: "An interactive Streamlit dashboard for exploring 9,994 Superstore orders. Compare sales and profit across regions, categories, sub-categories, customer segments, and monthly trends; filter by date and business dimensions, inspect data quality, and export the filtered records as CSV.",
             tags: ["Python", "Streamlit", "Pandas", "Plotly"],
-            preview: "assets/projects/superstore-sales-preview.svg",
+            preview: "assets/projects/superstore-sales-preview.svg?v=20261128b",
           }
         : null;
       const description = projectDetails?.description || repo.description || "Open this repository to explore the code and README for this project.";
