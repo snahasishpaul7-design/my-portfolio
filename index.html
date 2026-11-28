@@ -286,7 +286,7 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
 <section class="about section-shell section-pad" id="about" aria-labelledby="about-title">
         <div class="section-heading"><div class="eyebrow"><span class="eyebrow-line"></span> A LITTLE ABOUT ME</div><span class="section-number">01 — ABOUT</span></div>
         <div class="about-grid">
-          <h2 class="section-title" id="about-title">CSE student building<br />with <span class="gradient-text">data and software.</span></h2>
+          <h2 class="section-title" id="about-title">CSE student building<br />with <span class="gradient-text">data and software</span></h2>
           <div class="about-copy">
             <p>I’m a Computer Science and Engineering student at American International University-Bangladesh (AIUB). I’m building practical skills in Python, data analytics, machine learning, and software development.</p>
             <p>I work on data analysis projects, using Pandas to explore data and Power BI and Tableau to build visualizations. My goal is to become a Machine Learning Engineer.</p>
@@ -318,7 +318,7 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
 
 <section class="work section-shell section-pad" id="work" aria-labelledby="work-title">
         <div class="section-heading"><div class="eyebrow"><span class="eyebrow-line"></span> SELECTED PROJECTS</div><span class="section-number">02 — WORK</span></div>
-        <div class="work-intro"><h2 class="section-title" id="work-title">Projects in data<br />and <span class="gradient-text">software.</span></h2><p>Selected work in data analysis, visualization, software development, and machine learning practice.</p></div>
+        <div class="work-intro"><h2 class="section-title" id="work-title">Projects in data<br />and <span class="gradient-text">software</span></h2><p>Selected work in data analysis, visualization, software development, and machine learning practice.</p></div>
         <div class="project-filters" role="group" aria-label="Filter projects">
           <button type="button" data-filter="all" aria-pressed="true">All repositories <span id="project-count">8</span></button>
           <button type="button" data-filter="apps" aria-pressed="false">Apps</button>
@@ -400,7 +400,7 @@ function mk(x,y,burst){
     a:.15+Math.random()*.6,ph:Math.random()*6.28,life:burst?1:null};
 }
 addEventListener('resize',resize);resize();
-addEventListener('click',e=>{for(let i=0;i<30;i++)parts.push(mk(e.clientX,e.clientY,true));});
+// No click-burst decoration; keep the page responsive and content-focused.
 let t=0;
 function draw(){
   t+=.01;
