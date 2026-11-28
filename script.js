@@ -463,7 +463,7 @@ async function showNewPublicRepositories() {
       const projectDetails = repo.name.toLowerCase() === "superstore-sales-dashboard"
         ? {
             title: "Superstore Sales Analytics Dashboard",
-            type: "INTERACTIVE DATA APP · SALES & PROFIT ANALYSIS",
+            type: "Interactive data app · sales & profit analysis",
             description: "An interactive Streamlit dashboard for exploring 9,994 Superstore orders. Compare sales and profit across regions, categories, sub-categories, customer segments, and monthly trends; filter by date and business dimensions, inspect data quality, and export the filtered records as CSV.",
             tags: ["Python", "Streamlit", "Pandas", "Plotly"],
             preview: "https://raw.githubusercontent.com/snahasishpaul7-design/superstore-sales-dashboard/main/screenshots/dashboard-kpis.png",
@@ -474,7 +474,7 @@ async function showNewPublicRepositories() {
       const projectType = projectDetails?.type || repo.language || "GITHUB PROJECT";
       const tags = projectDetails?.tags || [repo.language || "GitHub", "New work"];
       const art = projectDetails?.preview
-        ? `<img src="${projectDetails.preview}" alt="Preview of the Superstore sales dashboard" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:10px" /><span class="art-label">SUPERSTORE SALES DASHBOARD</span>`
+        ? `<img src="${projectDetails.preview}" alt="Preview of the Superstore sales dashboard" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:10px" /><span class="art-label">Superstore Sales Dashboard</span>`
         : `<div class="new-repo-mark">${escapeHTML((repo.language || "GH").slice(0, 3).toUpperCase())}</div><span class="art-label">NEW REPOSITORY</span>`;      card.innerHTML = `<div class="project-art art-new">${art}</div><div class="project-info"><div><span class="project-type">${escapeHTML(projectType)}</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(description)}</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags">${tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>`;
       grid.append(card);
     });
