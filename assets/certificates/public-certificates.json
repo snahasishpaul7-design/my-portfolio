@@ -1,5 +1,14 @@
 [
   {
+    "id": "public-1795888106857-dbd8df37",
+    "title": "Claude 101",
+    "issuer": "Claude Academy",
+    "date": "2026-11",
+    "description": "Claude 101 is a course completion badge from Claude Academy, presented to Tonmoy Paul on November 28, 2026. It confirms he finished the Claude 101 course and can be verified online",
+    "file": "assets/certificates/uploads/public-1795888106857-dbd8df37.pdf",
+    "icon": "PDF"
+  },
+  {
     "id": "public-1795158326213-7c833378",
     "title": "Introduction to Git",
     "issuer": "DataCamp",
