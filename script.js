@@ -177,7 +177,6 @@ function fileAsBase64(file) {
     reader.readAsDataURL(file);
   });
 }
-
 let pdfJsPromise;
 
 async function createPdfThumbnail(source) {
@@ -357,8 +356,7 @@ fileInput.addEventListener("change", () => {
 });
 
 form.addEventListener("submit", async (event) => {
-  event.preventDefault();
-  formError.textContent = "";
+  event.preventDefault();  formError.textContent = "";
   const file = fileInput.files?.[0];
   if (!file) {
     formError.textContent = "Choose your certificate file first.";
@@ -464,8 +462,23 @@ async function showNewPublicRepositories() {
       card.href = repo.html_url;
       card.target = "_blank";
       card.rel = "noreferrer";
-      const description = repo.description || "Open this repository to explore the code and README for this project.";
-      card.innerHTML = `<div class="project-art art-new"><div class="new-repo-mark">${escapeHTML((repo.language || "GH").slice(0, 3).toUpperCase())}</div><span class="art-label">NEW REPOSITORY</span></div><div class="project-info"><div><span class="project-type">${escapeHTML(repo.language || "GITHUB PROJECT")}</span><h3>${escapeHTML(repo.name.replace(/[-_]/g, " "))}</h3><p>${escapeHTML(description)}</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>${escapeHTML(repo.language || "GitHub")}</span><span>New work</span></div>`;
+      const projectDetails = repo.name.toLowerCase() === "superstore-sales-dashboard"
+        ? {
+            title: "Superstore Sales Analytics Dashboard",
+            type: "INTERACTIVE DATA APP · SALES & PROFIT ANALYSIS",
+            description: "An interactive Streamlit dashboard for exploring 9,994 Superstore orders. Compare sales and profit across regions, categories, sub-categories, customer segments, and monthly trends; filter by date and business dimensions, inspect data quality, and export the filtered records as CSV.",
+            tags: ["Python", "Streamlit", "Pandas", "Plotly"],
+            preview: "https://raw.githubusercontent.com/snahasishpaul7-design/superstore-sales-dashboard/main/screenshots/dashboard-kpis.png",
+          }
+        : null;
+      const description = projectDetails?.description || repo.description || "Open this repository to explore the code and README for this project.";
+      const title = projectDetails?.title || repo.name.replace(/[-_]/g, " ");
+      const projectType = projectDetails?.type || repo.language || "GITHUB PROJECT";
+      const tags = projectDetails?.tags || [repo.language || "GitHub", "New work"];
+      const art = projectDetails?.preview
+        ? `<img src="${projectDetails.preview}" alt="Preview of the Superstore sales dashboard" loading="lazy" style="width:100%;height:100%;object-fit:cover;border-radius:10px" /><span class="art-label">STREAMLIT SALES DASHBOARD</span>`
+        : `<div class="new-repo-mark">${escapeHTML((repo.language || "GH").slice(0, 3).toUpperCase())}</div><span class="art-label">NEW REPOSITORY</span>`;
+      card.innerHTML = `<div class="project-art art-new">${art}</div><div class="project-info"><div><span class="project-type">${escapeHTML(projectType)}</span><h3>${escapeHTML(title)}</h3><p>${escapeHTML(description)}</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags">${tags.map((tag) => `<span>${escapeHTML(tag)}</span>`).join("")}</div>`;
       grid.append(card);
     });
     document.querySelector("#project-count").textContent = String(document.querySelectorAll("#project-grid .project-card").length);
@@ -477,7 +490,6 @@ async function showNewPublicRepositories() {
     // Curated project cards remain visible if GitHub cannot be reached.
   }
 }
-
 document.querySelector("#year").textContent = new Date().getFullYear();
 if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
   document.documentElement.classList.add("motion-ready");
