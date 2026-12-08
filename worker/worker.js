@@ -81,6 +81,19 @@ async function putRepositoryFile(path, base64, message, env, sha) {
   return response.json();
 }
 
+async function deleteRepositoryFile(path, env) {
+  const current = await githubRequest(`${path}?ref=${BRANCH}`, { method: "GET" }, env.GITHUB_TOKEN);
+  if (current.status === 404) return;
+  if (!current.ok) throw new Error(`Could not locate the certificate file (${current.status}).`);
+  const file = await current.json();
+  const response = await githubRequest(path, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ message: "Delete certificate file", sha: file.sha, branch: BRANCH }),
+  }, env.GITHUB_TOKEN);
+  if (!response.ok && response.status !== 404) throw new Error(`Could not delete the certificate file (${response.status}).`);
+}
+
 async function readManifest(env) {
   const response = await githubRequest(`${MANIFEST_PATH}?ref=${BRANCH}`, { method: "GET" }, env.GITHUB_TOKEN);
   if (response.status === 404) return { certificates: [], sha: undefined };
@@ -111,6 +124,33 @@ export default {
       data = await request.json();
     } catch {
       return reply({ error: "The upload details could not be read." }, 400, origin);
+    }
+
+    if (data.action === "delete") {
+      const certificateId = String(data.certificateId || "");
+      if (!/^public-[A-Za-z0-9-]{1,100}$/.test(certificateId)) {
+        return reply({ error: "Choose a valid uploaded certificate." }, 400, origin);
+      }
+      try {
+        const manifest = await readManifest(env);
+        const certificate = manifest.certificates.find((item) => item.id === certificateId);
+        if (!certificate) return reply({ error: "This certificate is no longer in the public list." }, 404, origin);
+        const remaining = manifest.certificates.filter((item) => item.id !== certificateId);
+        await putRepositoryFile(
+          MANIFEST_PATH,
+          encodeUtf8Base64(JSON.stringify(remaining, null, 2)),
+          `Delete certificate: ${certificate.title}`,
+          env,
+          manifest.sha,
+        );
+        let fileCleanupPending = false;
+        if (typeof certificate.file === "string" && certificate.file.startsWith("assets/certificates/uploads/")) {
+          try { await deleteRepositoryFile(certificate.file, env); } catch { fileCleanupPending = true; }
+        }
+        return reply({ deleted: true, fileCleanupPending }, 200, origin);
+      } catch (error) {
+        return reply({ error: error.message || "Could not delete this certificate." }, 502, origin);
+      }
     }
 
     const title = String(data.title || "").trim().slice(0, 90);
