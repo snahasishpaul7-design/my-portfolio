@@ -90,6 +90,7 @@ const fileName = document.querySelector("#selected-file");
 const formError = document.querySelector("#form-error");
 const ownerAccessButton = document.querySelector("#owner-access");
 const addCertificateButton = document.querySelector("#add-certificate");
+const deleteCertificatesButton = document.querySelector("#delete-certificates");
 const ownerLoginDialog = document.querySelector("#owner-login-dialog");
 const ownerLoginForm = document.querySelector("#owner-login-form");
 const ownerPasswordInput = document.querySelector("#owner-password");
@@ -247,7 +248,7 @@ async function renderCertificates() {
       objectUrls.add(url);
       return { ...certificate, file: url, isAdded: true };
     });
-    const all = [...saved, ...publicCertificates, ...certificates];
+    const all = [...saved, ...publicCertificates.map((item) => ({ ...item, isPublic: true })), ...certificates];
   grid.innerHTML = all.map((certificate) => {
       const isImage = certificate.fileBlob?.type?.startsWith("image/");
       const isPdf = certificate.fileBlob?.type === "application/pdf" || /\.pdf(?:$|[?#])/i.test(certificate.file || "");
@@ -272,7 +273,7 @@ async function renderCertificates() {
             <p class="cert-description">${escapeHTML(description)}</p>
             <div class="cert-date">${escapeHTML(formatMonth(certificate.date) || "LEARNING MILESTONE")}</div>
           </div>
-          ${certificate.isAdded ? `<button class="cert-delete" type="button" data-delete="${escapeHTML(certificate.id)}" aria-label="Remove ${escapeHTML(certificate.title)}">REMOVE</button>` : ""}
+          ${certificate.isAdded || certificate.isPublic ? `<button class="cert-delete" type="button" data-delete="${escapeHTML(certificate.id)}" data-public="${certificate.isPublic ? "true" : "false"}" aria-label="Remove ${escapeHTML(certificate.title)}" tabindex="-1">REMOVE</button>` : ""}
         </article>`;
   }).join("");
     observeRevealItems(grid);
@@ -313,7 +314,10 @@ ownerLoginForm.addEventListener("submit", async (event) => {
     ownerPasswordValue = password;
     ownerLoginDialog.close();
     ownerAccessButton.hidden = true;
-    addCertificateButton.hidden = false;
+    addCertificateButton.hidden = true;
+    deleteCertificatesButton.hidden = false;
+    deleteCertificatesButton.textContent = "Delete certificates";
+    deleteCertificatesButton.setAttribute("aria-pressed", "false");
   } catch (error) {
     ownerLoginError.textContent = error.message || "Could not verify the owner password.";
   }
@@ -324,6 +328,13 @@ ownerLoginDialog.querySelectorAll("[data-close-owner-dialog]").forEach((button) 
 });
 ownerLoginDialog.addEventListener("click", (event) => {
   if (event.target === ownerLoginDialog) ownerLoginDialog.close();
+});
+
+deleteCertificatesButton.addEventListener("click", () => {
+  const active = grid.classList.toggle("delete-mode");
+  deleteCertificatesButton.textContent = active ? "Done deleting" : "Delete certificates";
+  deleteCertificatesButton.setAttribute("aria-pressed", String(active));
+  grid.querySelectorAll(".cert-delete").forEach((button) => button.tabIndex = active ? 0 : -1);
 });
 
 addCertificateButton.addEventListener("click", () => {
@@ -342,6 +353,8 @@ dialog.addEventListener("close", () => {
   ownerPasswordValue = "";
   addCertificateButton.hidden = true;
   ownerAccessButton.hidden = !publicCertificateEndpoint;
+  deleteCertificatesButton.hidden = true;
+  grid.classList.remove("delete-mode");
 });
 
 dialog.addEventListener("click", (event) => {
@@ -423,12 +436,29 @@ form.addEventListener("submit", async (event) => {
 
 grid.addEventListener("click", async (event) => {
   const button = event.target.closest("[data-delete]");
-  if (!button) return;
+  if (!button || !grid.classList.contains("delete-mode")) return;
+  const id = button.dataset.delete;
+  if (!window.confirm("Delete this certificate from the portfolio?")) return;
+  button.disabled = true;
   try {
-    await storedCertificates("delete", button.dataset.delete);
+    if (button.dataset.public === "true") {
+      const response = await fetch(publicCertificateEndpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerPasswordValue}` },
+        body: JSON.stringify({ action: "delete", certificateId: id }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not delete this certificate.");
+      publicCertificates = publicCertificates.filter((certificate) => certificate.id !== id);
+    } else {
+      await storedCertificates("delete", id);
+    }
     await renderCertificates();
+    grid.classList.add("delete-mode");
+    grid.querySelectorAll(".cert-delete").forEach((control) => control.tabIndex = 0);
   } catch (error) {
-    formError.textContent = error.message || "Could not remove this certificate.";
+    button.disabled = false;
+    window.alert(error.message || "Could not remove this certificate.");
   }
 });
 
