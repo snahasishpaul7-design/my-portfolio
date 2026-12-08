@@ -314,7 +314,7 @@ ownerLoginForm.addEventListener("submit", async (event) => {
     ownerPasswordValue = password;
     ownerLoginDialog.close();
     ownerAccessButton.hidden = true;
-    addCertificateButton.hidden = true;
+    addCertificateButton.hidden = false;
     deleteCertificatesButton.hidden = false;
     deleteCertificatesButton.textContent = "Delete certificates";
     deleteCertificatesButton.setAttribute("aria-pressed", "false");
@@ -350,11 +350,10 @@ document.querySelectorAll("[data-close-dialog]").forEach((button) => {
 });
 
 dialog.addEventListener("close", () => {
-  ownerPasswordValue = "";
-  addCertificateButton.hidden = true;
-  ownerAccessButton.hidden = !publicCertificateEndpoint;
-  deleteCertificatesButton.hidden = true;
   grid.classList.remove("delete-mode");
+  deleteCertificatesButton.textContent = "Delete certificates";
+  deleteCertificatesButton.setAttribute("aria-pressed", "false");
+  grid.querySelectorAll(".cert-delete").forEach((button) => button.tabIndex = -1);
 });
 
 dialog.addEventListener("click", (event) => {
