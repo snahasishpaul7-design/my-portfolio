@@ -31,7 +31,7 @@ html{scroll-padding-top:90px!important}
 .site-header.is-scrolled>.logo{transform:translateY(-140%);opacity:0;max-width:0;margin:0!important;pointer-events:none}
 @media(max-width:680px){.site-header{justify-content:space-between!important}.header-actions{gap:14px!important;margin-left:auto!important}.header-direct-link{font-size:12px!important}#quick-nav-toggle{width:36px!important;height:36px!important}}
 </style>
-    <style>#add-certificate[hidden] { display: none !important; }
+    <style>#add-certificate[hidden],#delete-certificates[hidden] { display: none !important; } #certificate-grid.delete-mode .cert-delete{opacity:1!important;pointer-events:auto!important} #certificate-grid:not(.delete-mode) .cert-delete{pointer-events:none!important}
   #home{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-left:7vw;padding-right:7vw;padding-top:120px;padding-bottom:70px}
   .hero-portrait{position:relative;inset:auto;order:-1;width:clamp(190px,24vw,290px);aspect-ratio:1;object-fit:cover;object-position:center 30%;border-radius:50%;border:2px solid var(--a);box-shadow:0 0 0 12px rgba(0,245,212,.08),0 0 62px rgba(0,245,212,.28);z-index:2;opacity:.97;transform:none;transition:transform .35s ease,box-shadow .35s ease,filter .35s ease;cursor:pointer;margin:0 auto 30px}
   .hero-portrait:hover{transform:scale(1.06) rotate(2deg);box-shadow:0 0 0 16px rgba(0,245,212,.1),0 0 90px rgba(0,245,212,.48);filter:saturate(1.12)}
@@ -410,7 +410,7 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
       </section>
 <section class="credentials section-shell section-pad" id="certificates" aria-labelledby="cert-title">
         <div class="section-heading"><div class="eyebrow"><span class="eyebrow-line"></span> MILESTONES ALONG THE WAY</div><span class="section-number">03 — LEARNING</span></div>
-        <div class="credentials-head"><div><h2 class="section-title" id="cert-title">Proof of <span class="gradient-text">progress.</span></h2><p class="section-subtitle">Every new skill starts with a first step. Here are a few of mine.</p></div><div class="certificate-owner-actions"><button class="button button-outline" id="owner-access" type="button">Owner access</button><button class="button button-outline" id="add-certificate" type="button" hidden><span aria-hidden="true">＋</span> Add certificate</button></div></div>
+        <div class="credentials-head"><div><h2 class="section-title" id="cert-title">Proof of <span class="gradient-text">progress.</span></h2><p class="section-subtitle">Every new skill starts with a first step. Here are a few of mine.</p></div><div class="certificate-owner-actions"><button class="button button-outline" id="owner-access" type="button">Owner access</button><button class="button button-outline" id="add-certificate" type="button" hidden><span aria-hidden="true">＋</span> Add certificate</button><button class="button button-outline" id="delete-certificates" type="button" hidden aria-pressed="false">Delete certificates</button></div></div>
         <div class="certificate-grid" id="certificate-grid" aria-live="polite"></div>
         <p class="certificate-note"><span class="note-star">✳</span> Certificate publishing is available to the portfolio owner.</p>
       </section>
