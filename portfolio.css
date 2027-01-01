@@ -403,7 +403,7 @@ button:disabled {
     text-shadow: 0 0 14px var(--violet-glow) !important;
   }
   #quick-nav-links button:hover, #quick-nav-links a:hover, #quick-nav-toggle:hover,
-  #work .project-filters button:hover {
+  #work .project-filters button[aria-pressed="false"]:hover {
     background: var(--card) !important;
     color: var(--a) !important;
   }
@@ -924,14 +924,14 @@ main > section#certificates {
   margin-bottom: var(--space-2) !important;
   gap: var(--space-1);
 }
-#cert-title {
+#work-title, #cert-title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
   line-height: 1.1;
 }
-#cert-title .brand-mark {
+#work-title .brand-mark, #cert-title .brand-mark {
   margin: 0;
   width: 32px;
   height: 32px;
@@ -941,8 +941,53 @@ main > section#certificates {
   margin: var(--space-1) 0 0;
 }
 @media (max-width: 520px) {
-  #cert-title {
+  #work-title, #cert-title {
     gap: var(--space-1);
     font-size: clamp(30px, 9vw, 42px);
+  }
+}
+
+#work .project-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+#work .project-toolbar .project-filters {
+  margin: 0 !important;
+  width: auto !important;
+  gap: var(--space-1) !important;
+}
+#work .project-filters button {
+  min-height: 42px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+#work .project-filters button[aria-pressed="true"] {
+  background: var(--violet);
+  color: white;
+  border-color: var(--violet);
+  box-shadow: 0 4px 12px var(--soft-shadow);
+}
+#work .project-filters button[aria-pressed="true"]::before {
+  content: none;
+}
+#work #project-count {
+  display: inline-block;
+  margin-left: 4px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #ffffff24;
+}
+@media (max-width: 560px) {
+  #work .project-toolbar .project-filters {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100% !important;
+  }
+  #work .project-filters button {
+    padding-inline: var(--space-1);
   }
 }
