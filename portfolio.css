@@ -8,6 +8,10 @@ body {
   --b: #9cb7ff;
   --card: #151b30;
   --bd: #30374d;
+  --violet-glow: #9161ff45;
+  --blue-glow: #39c7ff38;
+  --soft-shadow: #02051566;
+  --shine: #87dfff;
   --sans: "DM Sans", "Segoe UI", sans-serif;
   --display: var(--sans);
   font-family: var(--sans) !important;
@@ -19,6 +23,10 @@ body.light {
   --a: #6342c3;
   --b: #324d9b;
   --card: white;
+  --violet-glow: #9161ff30;
+  --blue-glow: #39c7ff30;
+  --soft-shadow: #20235528;
+  --shine: #14669e;
   --bd: #d9deeb;
 }
 #floaters, #bg, #cur, #cur2 {
@@ -100,6 +108,12 @@ a, button {
   color: var(--a) !important;
   -webkit-text-fill-color: currentColor !important;
 }
+#home .intro h1 span {
+  background: linear-gradient(110deg, var(--a) 12%, var(--b) 70%, var(--shine)) !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  filter: drop-shadow(0 3px 18px var(--violet-glow));
+}
 .summary {
   font-size: clamp(17px, 1.4vw, 21px);
   line-height: 1.65;
@@ -122,25 +136,42 @@ a, button {
 .btn.fill span {
   margin-left: 12px;
 }
-#home .btn:hover {
-  border-color: var(--a);
-  box-shadow: none;
-  transform: translateY(-2px);
+#home .btns .btn.fill, .button.button-primary {
+  background: linear-gradient(115deg, var(--a), var(--b)) !important;
+  color: var(--bg) !important;
+  box-shadow: 0 6px 22px var(--violet-glow) !important;
 }
 .profile-photo {
   position: relative;
   isolation: isolate;
-  width: 93%;
+  width: min(81%, 410px);
   justify-self: center;
 }
-.profile-photo::before {
+.profile-photo::before, .profile-photo::after {
   content: "";
   position: absolute;
-  inset: 16px -16px -16px 16px;
-  border: 1px solid var(--a);
-  border-radius: 24px;
-  opacity: .55;
+  pointer-events: none;
   z-index: -1;
+}
+.profile-photo::before {
+  inset: -12%;
+  background: radial-gradient(ellipse at 24% 22%, var(--violet-glow), transparent 65%),
+    radial-gradient(ellipse at 75% 76%, var(--blue-glow), transparent 65%);
+  filter: blur(30px);
+}
+.profile-photo::after {
+  inset: -2px;
+  border-radius: 26px;
+  background: linear-gradient(140deg, #d8c7ff, #9b70fa 28%, #6c82d8 55%, #79e5ff);
+  box-shadow: -12px -8px 42px var(--violet-glow), 12px 10px 42px var(--blue-glow),
+    0 24px 40px var(--soft-shadow);
+  transition: box-shadow .35s ease;
+}
+@media (hover: hover) {
+  .profile-photo:hover::after {
+    box-shadow: -14px -10px 55px var(--violet-glow), 16px 12px 56px var(--blue-glow),
+      0 28px 42px var(--soft-shadow);
+  }
 }
 #home .profile-photo .hero-portrait {
   display: block;
@@ -200,10 +231,7 @@ h2, .section-title {
     font-size: clamp(38px, 11vw, 68px) !important;
   }
   .profile-photo {
-    width: min(92%, 380px);
-  }
-  .profile-photo::before {
-    inset: 10px -10px -10px 10px;
+    width: min(80%, 340px);
   }
 }
 @media (max-width: 520px) {
@@ -317,6 +345,15 @@ main > section:not(#home) {
   font-size: 14px;
 }
 
+#project-grid .project-card, #certificate-grid .certificate-card, #lab .term,
+#contact .contact-panel {
+  box-shadow: 0 10px 28px var(--soft-shadow);
+}
+#lab .term:focus-within {
+  border-color: var(--a) !important;
+  box-shadow: 0 0 24px var(--violet-glow);
+}
+
 /* Shared hover and pressed states. */
 main a[href], button:not(:disabled), .site-header a, footer a, .certificate-card {
   cursor: pointer;
@@ -351,7 +388,13 @@ button:disabled {
   }
   #project-grid .project-card:hover, #certificate-grid .certificate-card:hover {
     transform: none !important;
-    box-shadow: 0 8px 24px #0003 !important;
+    box-shadow: 0 12px 30px var(--soft-shadow), 0 0 22px var(--violet-glow) !important;
+  }
+  #home .btns .btn:hover, .button.button-primary:hover, #terminal-form button:hover {
+    box-shadow: 0 8px 24px var(--violet-glow), 0 0 16px var(--blue-glow) !important;
+  }
+  .site-header a:hover {
+    text-shadow: 0 0 14px var(--violet-glow) !important;
   }
   #quick-nav-links button:hover, #quick-nav-links a:hover, #quick-nav-toggle:hover,
   #work .project-filters button:hover {
