@@ -116,12 +116,18 @@ export default {
       return response.json();
     };
     if (pathname === "/reset/send" || pathname === "/reset/confirm") {
-      if (!canReset) return reply({ error: "Password reset is unavailable." }, 503, origin);
+      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+      if (!token || !(await auth({ action: "session", password: token })).authorized) {
+        return reply({ error: "Unlock Owner access first." }, 401, origin);
+      }
+      if (!canReset) return reply({ error: "Email verification is unavailable." }, 503, origin);
       if (Number(request.headers.get("Content-Length")) > 2048) return reply({ error: "Invalid request." }, 400, origin);
       const data = await request.json().catch(() => null);
       if (!data) return reply({ error: "Invalid request." }, 400, origin);
       const result = await auth({
         action: pathname === "/reset/send" ? "send" : "reset",
+        token,
+        currentPassword: data.currentPassword,
         password: data.password,
         code: data.code
       });
