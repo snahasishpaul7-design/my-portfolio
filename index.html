@@ -292,7 +292,7 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
   .site-footer{padding-top:20px!important;padding-bottom:20px!important}
 }
 </style>
-<link rel="stylesheet" href="portfolio.css">
+<link rel="stylesheet" href="portfolio.css?v=compact-1">
 </head>
 <body>
 <div id="prog"></div>
@@ -311,7 +311,7 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
     <button id="quick-nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="quick-nav-links" onclick="const m=document.getElementById('quick-nav-links');const open=m.hidden;m.hidden=!open;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'Close menu':'Open menu')">☰</button>
   </div>
   <div id="quick-nav-links" hidden>    <a href="#about" onclick="closePortfolioMenu()">About</a><a href="#contact" onclick="closePortfolioMenu()">Contact</a>
-    <a href="#skills" onclick="closePortfolioMenu()">Skills</a><a href="#work" onclick="closePortfolioMenu()">Projects</a>    <a href="#certificates" onclick="closePortfolioMenu()">Certificates</a><a href="#lab" onclick="closePortfolioMenu()">Lab</a>
+    <a href="#skills" onclick="closePortfolioMenu()">Skills</a><a href="#work" onclick="closePortfolioMenu()">Projects</a>    <a href="#certificates" onclick="closePortfolioMenu()">Certificates</a><a href="#lab" onclick="closePortfolioMenu()">Terminal</a>
     <button type="button" onclick="document.body.classList.toggle('light');closePortfolioMenu()">Toggle theme</button>
   </div>
 </nav>
@@ -319,7 +319,6 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
 function closePortfolioMenu(){const m=document.getElementById('quick-nav-links');if(m){m.hidden=true;document.getElementById('quick-nav-toggle').setAttribute('aria-expanded','false');document.getElementById('quick-nav-toggle').setAttribute('aria-label','Open menu')}}
 window.addEventListener('scroll',()=>document.querySelector('.site-header')?.classList.toggle('is-scrolled',window.scrollY>24),{passive:true});
 </script>
-<script>function closePortfolioMenu(){const m=document.getElementById('quick-nav-links');if(m){m.hidden=true;document.getElementById('quick-nav-toggle').setAttribute('aria-expanded','false')}}</script>
 
 <main>
 <section id="home">
@@ -423,8 +422,17 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
 
 <section id="lab">
   <h2 class="reveal"><b>04.</b>Portfolio Terminal</h2>
-  <p class="sub reveal">Explore my skills, projects, certificates, and contact details. Type <code>help</code> to see the available commands.</p>
-  <div class="term reveal"><div class="top"><i></i><i></i><i></i></div><div id="out"><div class="c">Portfolio terminal ready.</div><div>Type help to explore this portfolio.</div></div><div class="inl">visitor@tonmoy:~$<input id="cmd" autocomplete="off" spellcheck="false" placeholder="type help..."></div></div>
+  <p class="sub reveal">Explore my skills, projects, certificates, and contact details. Select Help or type a command below.</p>
+  <div class="term reveal">
+    <div class="top"><i></i><i></i><i></i></div>
+    <div id="out" role="log"><div class="c">Portfolio terminal ready.</div></div>
+    <form class="inl" id="terminal-form">
+      <label for="cmd">visitor@tonmoy:~$</label>
+      <input id="cmd" autocomplete="off" spellcheck="false" placeholder="Type a command">
+      <button type="button" id="terminal-help">Help</button>
+      <button type="submit">Run</button>
+    </form>
+  </div>
 </section>
 
 <section class="contact section-shell section-pad" id="contact" aria-labelledby="contact-title">
@@ -619,24 +627,49 @@ const hist=[];let hi=0;
 cmd.addEventListener('keydown',e=>{
   if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);cmd.value=hist[hi];e.preventDefault();}
   if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);cmd.value=hist[hi]||'';}
-  if(e.key!=='Enter')return;
-  const v=cmd.value.trim();cmd.value='';if(!v)return;hist.push(v);hi=hist.length;
+});
+document.getElementById('terminal-form').addEventListener('submit', event => {
+  event.preventDefault();
+  runCommand(cmd.value.trim());
+  cmd.value = '';
+});
+document.getElementById('terminal-help').addEventListener('click', () => runCommand('help'));
+function runCommand(v) {
+  if(!v)return;hist.push(v);hi=hist.length;
   say('$ '+v,'c');const[c,...a]=v.split(/\s+/);
-  if(cmds[c]){const r=cmds[c](a[0]);if(r!==null)say(r);}else say(`command not found: ${c}`,'e');
+  if(Object.hasOwn(cmds,c)){const r=cmds[c](a[0]);if(r!==null)say(r);}else say(`command not found: ${c}`,'e');
+}
+document.querySelector('.term').addEventListener('click', event => {
+  if (!event.target.closest('button')) cmd.focus({ preventScroll: true });
 });
-document.getElementById('lab').addEventListener('click',e=>{if(e.target.closest('.term'))cmd.focus()});
 
-/* ---------- Magnetic buttons ---------- */
-document.querySelectorAll('.btn').forEach(b=>{
-  b.addEventListener('mousemove',e=>{const r=b.getBoundingClientRect();
-    b.style.transform=`translate(${(e.clientX-r.left-r.width/2)*.25}px,${(e.clientY-r.top-r.height/2)*.35}px)`;});
-  b.addEventListener('mouseleave',()=>b.style.transform='');
+document.getElementById('certificate-grid').addEventListener('click', event => {
+  const card = event.target.closest('.certificate-card');
+  if (card && !event.target.closest('a, button') && !window.getSelection().toString()) {
+    card.querySelector('.cert-preview').click();
+  }
 });
+
+const menu = document.getElementById('quick-nav-links');
+const menuButton = document.getElementById('quick-nav-toggle');
+document.addEventListener('click', event => {
+  if (!menu.hidden && !menu.contains(event.target) && !menuButton.contains(event.target)) {
+    closePortfolioMenu();
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && !menu.hidden) {
+    closePortfolioMenu();
+    menuButton.focus();
+  }
+});
+
 /* ---------- Scroll progress + active nav ---------- */
 const prog=document.getElementById('prog'),secs=[...document.querySelectorAll('section')],navA=[...document.querySelectorAll('nav a')];
 addEventListener('scroll',()=>{
   prog.style.width=scrollY/(document.body.scrollHeight-innerHeight)*100+'%';
-  let cur=secs[0].id;secs.forEach(x=>{if(scrollY+innerHeight/2>=x.offsetTop)cur=x.id;});
+  let cur=secs[0].id;secs.forEach(x=>{if(scrollY+100>=x.offsetTop)cur=x.id;});
+  if (scrollY + innerHeight >= document.documentElement.scrollHeight - 2) cur = 'contact';
   navA.forEach(a=>a.classList.toggle('act',a.getAttribute('href')==='#'+cur));
 });
 
