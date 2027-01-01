@@ -142,7 +142,7 @@ html{scroll-padding-top:90px!important}
   .btn,.fill{will-change:transform}
   @media(max-width:800px){#panel{grid-template-columns:1fr}}
 </style>
-<script src="script.js?v=change-1" defer></script>
+<script src="script.js?v=contact-check-1" defer></script>
 
 <style>
 .logo{color:#00f5d4;text-decoration:none;font-weight:700;white-space:nowrap}
@@ -692,9 +692,13 @@ let bi=0;(function bootLoop(){if(bi<bl.length){bt.textContent+=bl[bi++]+'\n';set
       </form>
       <form class="certificate-form" id="owner-reset-form" hidden>
         <div class="dialog-top"><h2>Change password</h2><button class="dialog-close" type="button" aria-label="Close dialog" data-close-owner-dialog>×</button></div>
-        <p class="dialog-copy">Enter your current password to request a six-digit code by email. The code expires in 10 minutes.</p>
+        <p class="dialog-copy">Enter your current password, Gmail address and phone number. The six-digit code goes to your Gmail and expires in 10 minutes.</p>
         <label class="field-label" for="current-password">Current password</label>
         <input class="form-input" id="current-password" type="password" autocomplete="current-password" required>
+        <label class="field-label" for="owner-email">Gmail address</label>
+        <input class="form-input" id="owner-email" type="email" autocomplete="email" maxlength="254" required>
+        <label class="field-label" for="owner-phone">Phone number</label>
+        <input class="form-input" id="owner-phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="11" pattern="[0-9]{11}" required>
         <button class="button button-quiet" type="button" id="send-code" style="margin-top:16px">Send code</button>
         <div id="reset-fields" hidden>
           <label class="field-label" for="reset-code">Email code</label>
