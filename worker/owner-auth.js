@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { sendGmailCode } from "./gmail.js";
 
 const ownerEmail = "snahasishpaul7@gmail.com";
 const ownerPhone = "01811655601";
@@ -71,6 +72,16 @@ export class OwnerAuth extends DurableObject {
     if (Number.isFinite(next)) await this.storage.setAlarm(next);
   }
 
+  async codeSecret() {
+    if (this.env.RESET_SECRET) return this.env.RESET_SECRET;
+    let secret = await this.storage.get("codeSecret");
+    if (!secret) {
+      secret = hex(crypto.getRandomValues(new Uint8Array(32)));
+      await this.storage.put("codeSecret", secret);
+    }
+    return secret;
+  }
+
   async sendCode() {
     const now = Date.now();
     const quota = await this.storage.get("quota") || { attempts: [], last: 0 };
@@ -80,17 +91,21 @@ export class OwnerAuth extends DurableObject {
     }
     const code = makeCode();
     const nonce = crypto.randomUUID();
-    const digest = await otpHash(code, nonce, this.env.RESET_SECRET);
+    const digest = await otpHash(code, nonce, await this.codeSecret());
     await this.storage.put("quota", { attempts: [...quota.attempts, now], last: now });
     await this.storage.put("otp", { nonce, digest, session: (await this.storage.get("session")).digest, expires: now + 600000, remaining: 5 });
     await this.scheduleCleanup();
     try {
-      await this.env.EMAIL.send({
+      if (this.env.GMAIL_APP_PASSWORD) {
+        await sendGmailCode(ownerEmail, this.env.GMAIL_APP_PASSWORD, code);
+      } else {
+        await this.env.EMAIL.send({
         from: this.env.RESET_FROM,
         to: ownerEmail,
         subject: "Portfolio password reset",
         text: "Your portfolio reset code is " + code + ". It expires in 10 minutes. If you did not request a reset, ignore this email."
-      });
+        });
+      }
       return { status: 200, sent: true };
     } catch {
       await this.storage.delete("otp");
@@ -105,7 +120,7 @@ export class OwnerAuth extends DurableObject {
     const invalid = { status: 400, error: "The code is invalid or expired." };
     const otp = await this.storage.get("otp");
     if (!otp || otp.session !== (await this.storage.get("session"))?.digest || otp.expires <= Date.now() || typeof code !== "string" || !/^\d{6}$/.test(code)) return invalid;
-    if (!equal(await otpHash(code, otp.nonce, this.env.RESET_SECRET), otp.digest)) {
+    if (!equal(await otpHash(code, otp.nonce, await this.codeSecret()), otp.digest)) {
       if (--otp.remaining === 0) await this.storage.delete("otp");
       else await this.storage.put("otp", otp);
       return invalid;
@@ -151,7 +166,7 @@ export class OwnerAuth extends DurableObject {
           typeof phone !== "string" || phone.trim() !== ownerPhone) {
         return Response.json({ status: 403, error: "Declined. The email and phone number must match the owner’s details." }, { status: 403 });
       }
-      if (!this.env.EMAIL || !this.env.RESET_FROM || !this.env.RESET_SECRET) {
+      if (!this.env.GMAIL_APP_PASSWORD && !(this.env.EMAIL && this.env.RESET_FROM)) {
         return Response.json({ status: 503, error: "Email verification is not configured yet." }, { status: 503 });
       }
       const result = action === "send" ? await this.sendCode() : await this.reset(code, password);
