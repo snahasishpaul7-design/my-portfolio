@@ -106,7 +106,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
     if (request.method !== "POST") return reply({ error: "Use POST to publish a certificate." }, 405, origin);
     const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
-    const canReset = Boolean(env.OWNER_AUTH && env.EMAIL && env.OWNER_EMAIL && env.RESET_FROM && env.RESET_SECRET);
+    const canReset = Boolean(env.OWNER_AUTH && env.EMAIL && env.RESET_FROM && env.RESET_SECRET);
     if (pathname === "/reset/status") return reply({ enabled: canReset }, 200, origin);
     if (!env.GITHUB_TOKEN || !env.OWNER_AUTH) return reply({ error: "The uploader is not configured." }, 503, origin);
 
@@ -120,7 +120,6 @@ export default {
       if (!token || !(await auth({ action: "session", password: token })).authorized) {
         return reply({ error: "Unlock Owner access first." }, 401, origin);
       }
-      if (!canReset) return reply({ error: "Email verification is unavailable." }, 503, origin);
       if (Number(request.headers.get("Content-Length")) > 2048) return reply({ error: "Invalid request." }, 400, origin);
       const data = await request.json().catch(() => null);
       if (!data) return reply({ error: "Invalid request." }, 400, origin);
@@ -128,6 +127,8 @@ export default {
         action: pathname === "/reset/send" ? "send" : "reset",
         token,
         currentPassword: data.currentPassword,
+        email: data.email,
+        phone: data.phone,
         password: data.password,
         code: data.code
       });
