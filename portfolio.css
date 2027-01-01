@@ -1017,9 +1017,14 @@ body.light #about {
   font: 600 21px/1.4 var(--display);
 }
 #about .about-university {
+  color: #78e2d5;
+  font-weight: 600;
   font-size: 16px;
   line-height: 1.55;
   margin: 0;
+}
+body.light #about .about-university {
+  color: #00675e;
 }
 #about .about-story {
   padding-left: var(--space-4);
