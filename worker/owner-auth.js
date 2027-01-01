@@ -44,6 +44,30 @@ export class OwnerAuth extends DurableObject {
     return equal(digest, saved.digest);
   }
 
+  async login(password) {
+    if (!await this.verify(password)) return { authorized: false };
+    const token = crypto.randomUUID() + crypto.randomUUID();
+    const expires = Date.now() + 600000;
+    const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(token)));
+    await this.storage.put("session", { digest, expires });
+    await this.scheduleCleanup();
+    return { authorized: true, token, expires };
+  }
+
+  async checkSession(token) {
+    const session = await this.storage.get("session");
+    if (!token || !session || session.expires <= Date.now()) return false;
+    const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(token)));
+    return equal(digest, session.digest);
+  }
+
+  async scheduleCleanup() {
+    const otp = await this.storage.get("otp");
+    const session = await this.storage.get("session");
+    const next = Math.min(otp?.expires ?? Infinity, session?.expires ?? Infinity);
+    if (Number.isFinite(next)) await this.storage.setAlarm(next);
+  }
+
   async sendCode() {
     const now = Date.now();
     const quota = await this.storage.get("quota") || { attempts: [], last: 0 };
@@ -56,7 +80,7 @@ export class OwnerAuth extends DurableObject {
     const digest = await otpHash(code, nonce, this.env.RESET_SECRET);
     await this.storage.put("quota", { attempts: [...quota.attempts, now], last: now });
     await this.storage.put("otp", { nonce, digest, expires: now + 600000, remaining: 5 });
-    await this.storage.setAlarm(now + 600000);
+    await this.scheduleCleanup();
     try {
       await this.env.EMAIL.send({
         from: this.env.RESET_FROM,
@@ -89,18 +113,29 @@ export class OwnerAuth extends DurableObject {
     await this.storage.transaction(async txn => {
       await txn.put("password", { salt, digest });
       await txn.delete("otp");
+      await txn.delete("session");
     });
     return { status: 200, changed: true };
   }
 
   async alarm() {
-    await this.storage.delete("otp");
+    for (const key of ["otp", "session"]) {
+      const entry = await this.storage.get(key);
+      if (entry && entry.expires <= Date.now()) await this.storage.delete(key);
+    }
+    await this.scheduleCleanup();
   }
 
   async fetch(request) {
     const { action, password, code } = await request.json();
     return this.ctx.blockConcurrencyWhile(async () => {
-      if (action === "verify") return Response.json({ authorized: await this.verify(password) });
+      if (action === "login") return Response.json(await this.login(password));
+      if (action === "session" || action === "logout") {
+        const authorized = await this.checkSession(password);
+        if (authorized && action === "logout") await this.storage.delete("session");
+        return Response.json({ authorized });
+      }
+      if (action !== "send" && action !== "reset") return Response.json({ error: "Unknown action." }, { status: 400 });
       const result = action === "send" ? await this.sendCode() : await this.reset(code, password);
       return Response.json(result, { status: result.status });
     });
