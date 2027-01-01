@@ -376,9 +376,6 @@ async function resetRequest(path, data = {}) {
   });
   const result = await response.json();
   if (response.status === 401) endSession("Session expired. Sign in again.");
-  if (response.status === 503) {
-    throw new Error("Gmail codes are unavailable until an email sender is configured. Your password has not changed.");
-  }
   if (!response.ok) throw new Error(result.error || "Password change is unavailable.");
   return result;
 }
