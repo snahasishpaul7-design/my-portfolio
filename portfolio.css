@@ -179,17 +179,11 @@ a, button {
     clip-path: inset(0 round 24px);
     transition: clip-path .48s ease, filter .48s ease;
   }
-  .profile-photo .glass-frame {
-    transition: opacity .38s ease;
-  }
   .profile-photo::before {
     transition: inset .48s ease, filter .48s ease, opacity .48s ease;
   }
   .profile-photo::after {
     transition: inset .48s ease, border-radius .48s ease, box-shadow .48s ease, opacity .48s ease;
-  }
-  .profile-photo:hover .glass-frame {
-    opacity: 0 !important;
   }
   #home .profile-photo:hover .hero-portrait {
     /* The 5:6 portrait becomes a square crop around the face. */
@@ -546,16 +540,6 @@ html {
 #home .profile-photo .hero-portrait {
   position: relative;
   z-index: 1;
-}
-.glass-frame {
-  position: absolute;
-  inset: -10%;
-  width: 120%;
-  height: 120%;
-  pointer-events: none;
-}
-.profile-photo:has(.glass-frame)::after {
-  opacity: .6;
 }
 #project-grid .project-card, #certificate-grid .certificate-card, .experience-card,
 #contact .contact-panel, #contact .contact-details {
