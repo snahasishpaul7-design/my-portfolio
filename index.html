@@ -292,7 +292,7 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
   .site-footer{padding-top:20px!important;padding-bottom:20px!important}
 }
 </style>
-<link rel="stylesheet" href="portfolio.css?v=spacing-1">
+<link rel="stylesheet" href="portfolio.css?v=projects-1">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script defer src="visual.js?v=3"></script>
@@ -373,13 +373,14 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
 </section>
 
 <section class="work section-shell section-pad" id="work" aria-labelledby="work-title">
-        <div class="section-heading"><div class="eyebrow"><span class="brand-mark" aria-hidden="true">TP</span> SELECTED PROJECTS</div></div>
-        <div class="work-intro"><h2 class="section-title" id="work-title">Projects in data<br />and <span class="gradient-text">software</span></h2><p>Selected work in data analysis, visualization, software development, and machine learning practice.</p></div>
-        <div class="project-filters" role="group" aria-label="Filter projects">
-          <button type="button" data-filter="all" aria-pressed="true">All repositories <span id="project-count">8</span></button>
-          <button type="button" data-filter="apps" aria-pressed="false">Apps</button>
-          <button type="button" data-filter="ai-data" aria-pressed="false">AI &amp; data</button>
-          <button type="button" data-filter="coursework" aria-pressed="false">Coursework</button>
+        <div class="project-toolbar">
+          <h2 class="section-title" id="work-title"><span class="brand-mark" aria-hidden="true">TP</span>Projects</h2>
+          <div class="project-filters" role="group" aria-label="Filter projects">
+            <button type="button" data-filter="all" aria-pressed="true">All projects <span id="project-count">8</span></button>
+            <button type="button" data-filter="apps" aria-pressed="false">Apps</button>
+            <button type="button" data-filter="ai-data" aria-pressed="false">AI &amp; data</button>
+            <button type="button" data-filter="coursework" aria-pressed="false">Coursework</button>
+          </div>
         </div>
         <div class="project-grid" id="project-grid">
           <a class="project-card project-featured" data-category="apps" href="https://github.com/snahasishpaul7-design/c-project-" target="_blank" rel="noreferrer">
