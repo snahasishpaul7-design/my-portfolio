@@ -794,3 +794,118 @@ body.light {
 #contact .contact-content .button-primary {
   font-size: 16px;
 }
+
+#contact .contact-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-6);
+}
+#contact .contact-content {
+  text-align: left;
+}
+#contact .contact-content h2 {
+  font-size: clamp(38px, 5vw, 62px);
+}
+.contact-local {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-2) 0;
+  background: radial-gradient(ellipse at center, var(--violet-glow), transparent 70%);
+}
+.clock-face {
+  width: 168px;
+  height: 168px;
+  position: relative;
+  border-radius: 50%;
+  border: 2px solid var(--a);
+  background: repeating-conic-gradient(var(--a) 0deg 1.5deg, transparent 1.5deg 30deg);
+  box-shadow: 0 12px 32px var(--soft-shadow), 0 0 32px var(--violet-glow);
+  margin-bottom: var(--space-2);
+}
+.clock-face::before, .clock-face::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  background: var(--card);
+}
+.clock-face::before {
+  inset: 10px;
+}
+.clock-face::after {
+  inset: calc(50% - 5px);
+  background: var(--orange);
+}
+.clock-face span {
+  position: absolute;
+  left: 50%;
+  bottom: 50%;
+  border-radius: 6px;
+  transform-origin: center bottom;
+  background: var(--fg);
+}
+.hour-hand {
+  width: 6px;
+  height: 36px;
+  transform: translateX(-50%) rotate(var(--hour, 0deg));
+}
+.minute-hand {
+  width: 4px;
+  height: 56px;
+  transform: translateX(-50%) rotate(var(--minute, 0deg));
+}
+.clock-face .second-hand {
+  width: 2px;
+  height: 64px;
+  background: #f57f33;
+  transform: translateX(-50%) rotate(var(--second, 0deg));
+}
+.local-place {
+  color: var(--muted);
+  font: 600 16px var(--sans);
+}
+#dhaka-time {
+  color: var(--fg);
+  font: 600 32px/1.2 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+#copy-email {
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--a);
+  font: 600 15px var(--sans);
+  margin-top: var(--space-1);
+  min-width: 160px;
+  padding: var(--space-1) var(--space-2);
+}
+#copy-email[hidden] {
+  display: none;
+}
+@media (max-width: 760px) {
+  #contact .contact-panel {
+    grid-template-columns: 1fr;
+    gap: var(--space-2);
+  }
+  #contact .contact-content {
+    text-align: center;
+    justify-self: center;
+  }
+  #contact .contact-content .eyebrow {
+    justify-content: center;
+  }
+  .contact-local {
+    border-top: 1px solid var(--bd);
+    padding-top: var(--space-3);
+  }
+  .clock-face {
+    width: 144px;
+    height: 144px;
+  }
+  .clock-face .second-hand {
+    height: 52px;
+  }
+  .minute-hand {
+    height: 46px;
+  }
+}
