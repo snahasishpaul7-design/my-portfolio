@@ -1,0 +1,108 @@
+import { DurableObject } from "cloudflare:workers";
+
+const encoder = new TextEncoder();
+const hex = bytes => Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
+
+async function passwordHash(password, salt) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(password), "PBKDF2", false, ["deriveBits"]);
+  return hex(await crypto.subtle.deriveBits({
+    name: "PBKDF2", salt: encoder.encode(salt), iterations: 100000, hash: "SHA-256"
+  }, key, 256));
+}
+
+async function otpHash(code, nonce, secret) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), {
+    name: "HMAC", hash: "SHA-256"
+  }, false, ["sign"]);
+  return hex(await crypto.subtle.sign("HMAC", key, encoder.encode(nonce + ":" + code)));
+}
+
+function makeCode() {
+  const buffer = new Uint32Array(1);
+  do crypto.getRandomValues(buffer); while (buffer[0] >= 4294000000);
+  return String(buffer[0] % 1000000).padStart(6, "0");
+}
+
+function equal(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export class OwnerAuth extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.storage = ctx.storage;
+  }
+
+  async verify(password) {
+    if (!password || password.length > 256) return false;
+    const saved = await this.storage.get("password");
+    if (!saved) return equal(password, this.env.UPLOAD_PASSWORD);
+    const digest = await passwordHash(password, saved.salt);
+    return equal(digest, saved.digest);
+  }
+
+  async sendCode() {
+    const now = Date.now();
+    const quota = await this.storage.get("quota") || { attempts: [], last: 0 };
+    quota.attempts = quota.attempts.filter(time => now - time < 3600000);
+    if (now - quota.last < 60000 || quota.attempts.length >= 5) {
+      return { status: 429, error: "Please wait before requesting another code." };
+    }
+    const code = makeCode();
+    const nonce = crypto.randomUUID();
+    const digest = await otpHash(code, nonce, this.env.RESET_SECRET);
+    await this.storage.put("quota", { attempts: [...quota.attempts, now], last: now });
+    await this.storage.put("otp", { nonce, digest, expires: now + 600000, remaining: 5 });
+    await this.storage.setAlarm(now + 600000);
+    try {
+      await this.env.EMAIL.send({
+        from: this.env.RESET_FROM,
+        to: this.env.OWNER_EMAIL,
+        subject: "Portfolio password reset",
+        text: "Your portfolio reset code is " + code + ". It expires in 10 minutes. If you did not request a reset, ignore this email."
+      });
+      return { status: 200, sent: true };
+    } catch {
+      await this.storage.delete("otp");
+      return { status: 503, error: "Could not send a code. Try again later." };
+    }
+  }
+
+  async reset(code, password) {
+    if (typeof password !== "string" || password.length < 12 || password.length > 128 || password.trim() !== password) {
+      return { status: 400, error: "Use 12 to 128 characters without leading or trailing spaces." };
+    }
+    const invalid = { status: 400, error: "The code is invalid or expired." };
+    const otp = await this.storage.get("otp");
+    if (!otp || otp.expires <= Date.now() || typeof code !== "string" || !/^\d{6}$/.test(code)) return invalid;
+    if (!equal(await otpHash(code, otp.nonce, this.env.RESET_SECRET), otp.digest)) {
+      if (--otp.remaining === 0) await this.storage.delete("otp");
+      else await this.storage.put("otp", otp);
+      return invalid;
+    }
+    if (await this.verify(password)) return { status: 400, error: "Choose a different password." };
+    const salt = crypto.randomUUID();
+    const digest = await passwordHash(password, salt);
+    await this.storage.transaction(async txn => {
+      await txn.put("password", { salt, digest });
+      await txn.delete("otp");
+    });
+    return { status: 200, changed: true };
+  }
+
+  async alarm() {
+    await this.storage.delete("otp");
+  }
+
+  async fetch(request) {
+    const { action, password, code } = await request.json();
+    return this.ctx.blockConcurrencyWhile(async () => {
+      if (action === "verify") return Response.json({ authorized: await this.verify(password) });
+      const result = action === "send" ? await this.sendCode() : await this.reset(code, password);
+      return Response.json(result, { status: result.status });
+    });
+  }
+}
