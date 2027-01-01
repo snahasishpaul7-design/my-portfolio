@@ -221,3 +221,170 @@ h2, .section-title {
     padding: 12px 15px !important;
   }
 }
+
+/* Keep anchor destinations just below the fixed header. */
+html {
+  scroll-padding-top: 76px !important;
+}
+main > section:not(#home) {
+  min-height: 0 !important;
+  padding-block: clamp(22px, 2.5vw, 36px) !important;
+  margin-block: 0 !important;
+}
+#home {
+  min-height: 0 !important;
+  padding-block: 120px 44px !important;
+}
+#work .all-projects, #certificates .certificate-note {
+  margin-top: 18px !important;
+}
+#work .project-filters, #certificates .credentials-head, #skills .sub {
+  margin-bottom: 20px !important;
+}
+#project-grid .project-card[hidden], #certificate-grid:not(.delete-mode) .cert-delete {
+  display: none !important;
+}
+#certificate-grid .cert-preview {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+#certificate-grid .cert-preview > img {
+  min-height: 0;
+  object-fit: contain !important;
+}
+#certificate-grid .cert-preview-label {
+  font: 600 11px var(--sans);
+  padding: 6px 9px;
+}
+#certificate-grid .cert-title {
+  font-size: 18px;
+}
+#certificate-grid .cert-issuer, #certificate-grid .cert-body p {
+  font-size: 14px;
+}
+#lab .sub {
+  margin: 0 auto 16px !important;
+}
+#lab .term {
+  margin: 0 auto !important;
+  background: #080b14;
+}
+#lab #out {
+  height: auto !important;
+  min-height: 58px;
+  max-height: 180px;
+  text-align: left !important;
+  overflow-wrap: anywhere;
+}
+#lab .inl {
+  display: flex;
+  gap: 8px;
+  padding: 10px 16px;
+  border-top: 1px solid #30374d;
+  color: #b7a5ff;
+  flex-wrap: wrap;
+}
+#cmd {
+  min-width: 100px;
+  padding: 8px 0;
+  margin: 0;
+}
+#terminal-form button {
+  border: 1px solid #524c73;
+  background: #20243b;
+  color: #f7f7ff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font: 600 14px var(--sans);
+}
+#terminal-form button[type="submit"] {
+  background: #b7a5ff;
+  color: #0c1020;
+}
+#contact .contact-panel, #contact .contact-details {
+  width: min(100%, 960px);
+}
+#contact .contact-panel {
+  min-height: 0;
+  padding-block: 32px;
+}
+#contact .contact-details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#contact .contact-details > a {
+  overflow-wrap: anywhere;
+}
+#contact .contact-details > a > span:nth-child(2) {
+  font-size: 14px;
+}
+
+/* Shared hover and pressed states. */
+main a[href], button:not(:disabled), .site-header a, footer a, .certificate-card {
+  cursor: pointer;
+  transition: translate .18s ease, color .18s ease, background-color .18s ease,
+    border-color .18s ease, box-shadow .18s ease, filter .18s ease !important;
+}
+button:disabled {
+  cursor: default;
+}
+.site-header .header-direct-link {
+  padding-block: 12px;
+}
+#work .project-filters button {
+  padding: 10px 16px;
+  font: 500 14px var(--sans);
+  color: var(--fg);
+}
+#work .project-filters button[aria-pressed="true"] {
+  color: var(--a);
+  border-color: var(--a);
+}
+.certificate-card:focus-within {
+  outline: 2px solid var(--a);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  button:not(:disabled):hover, main a[href]:hover, .site-header a:hover,
+  footer a:hover, #certificate-grid .certificate-card:hover {
+    translate: 0 -2px;
+    border-color: var(--a) !important;
+    filter: brightness(1.12);
+  }
+  #project-grid .project-card:hover, #certificate-grid .certificate-card:hover {
+    transform: none !important;
+    box-shadow: 0 8px 24px #0003 !important;
+  }
+  #quick-nav-links button:hover, #quick-nav-links a:hover, #quick-nav-toggle:hover,
+  #work .project-filters button:hover {
+    background: var(--card) !important;
+    color: var(--a) !important;
+  }
+}
+button:not(:disabled):active, main a[href]:active, .site-header a:active, footer a:active {
+  translate: 0 0;
+  filter: brightness(.94);
+}
+@media (max-width: 800px) {
+  #home {
+    padding-block: 104px 32px !important;
+    gap: 28px;
+  }
+  #contact .contact-details {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 540px) {
+  #lab .inl label {
+    flex-basis: 100%;
+  }
+  #terminal-form button {
+    padding-inline: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  main a[href], button, .site-header a, footer a, .certificate-card {
+    translate: none !important;
+  }
+}
