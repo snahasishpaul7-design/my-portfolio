@@ -107,9 +107,16 @@ export class OwnerAuth extends DurableObject {
         });
       }
       return { status: 200, sent: true };
-    } catch {
+    } catch (error) {
       await this.storage.delete("otp");
-      return { status: 503, error: "Could not send a code. Try again later." };
+      const failures = {
+        "gmail-secret-format": "The Gmail App Password must contain 16 characters. Check GMAIL_APP_PASSWORD in Cloudflare.",
+        "gmail-auth": "Google rejected the Gmail App Password. Create a new App Password for the portfolio Gmail and update GMAIL_APP_PASSWORD.",
+        "gmail-temporary": "Gmail is temporarily refusing delivery. Try again later.",
+        "gmail-delivery": "Gmail rejected the message. Check the sender account.",
+        "gmail-timeout": "The connection to Gmail timed out. Please try again."
+      };
+      return { status: 503, error: failures[error.message] || "Could not connect to Gmail. Try again later." };
     }
   }
 
