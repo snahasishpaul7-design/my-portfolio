@@ -194,13 +194,13 @@ a, button {
   opacity: 1;
   cursor: auto;
 }
-h2, h3, .section-title, .cert-title, .button, .about-copy, .project-info p {
+h2, h3, .section-title, .cert-title, .button, .project-info p {
   font-family: var(--sans) !important;
 }
 h2, .section-title {
   letter-spacing: -.045em !important;
 }
-.about-copy, #project-grid .project-info p, .experience-card p {
+#project-grid .project-info p, .experience-card p {
   color: var(--muted) !important;
   font-size: 16px !important;
   line-height: 1.65 !important;
@@ -538,14 +538,14 @@ html {
   gap: var(--space-3) !important;
 }
 #project-grid .project-info h3, #certificate-grid .cert-title,
-.experience-card h3, #about .section-title, #about .about-copy,
+.experience-card h3, #about .section-title,
 .contact-details a, .contact-content h2 {
   color: var(--fg) !important;
 }
 #project-grid .project-info p, .experience-card p, .cert-body p, .cert-issuer, .cert-date {
   color: var(--muted) !important;
 }
-body.light #about .about-copy, body.light #about .section-title,
+body.light #about .section-title,
 body.light .contact-details a, body.light .contact-details small,
 body.light .section-title, body.light .experience-intro h2, body.light .contact-content h2 {
   color: var(--fg) !important;
@@ -630,7 +630,7 @@ body.light .experience-section {
   background: #e3e5fa !important;
   border-color: var(--bd) !important;
 }
-body.light #about .about-copy .text-link, body.light #project-count,
+body.light #about .about-story .text-link, body.light #project-count,
 body.light .project-tags span, body.light .experience-tags span,
 body.light .interest-chips span, body.light .experience-intro p {
   color: var(--a) !important;
@@ -731,7 +731,7 @@ body.light {
   padding: var(--space-1) var(--space-2);
   border-color: var(--bd);
 }
-#about .about-copy .text-link {
+#about .about-story .text-link {
   font-size: 16px;
 }
 #lab #out, #lab #cmd, #lab .inl label {
@@ -924,14 +924,14 @@ main > section#certificates {
   margin-bottom: var(--space-2) !important;
   gap: var(--space-1);
 }
-#work-title, #cert-title {
+#about-title, #work-title, #cert-title {
   display: flex;
   align-items: center;
   gap: var(--space-2);
   margin: 0;
   line-height: 1.1;
 }
-#work-title .brand-mark, #cert-title .brand-mark {
+#about-title .brand-mark, #work-title .brand-mark, #cert-title .brand-mark {
   margin: 0;
   width: 32px;
   height: 32px;
@@ -941,7 +941,7 @@ main > section#certificates {
   margin: var(--space-1) 0 0;
 }
 @media (max-width: 520px) {
-  #work-title, #cert-title {
+  #about-title, #work-title, #cert-title {
     gap: var(--space-1);
     font-size: clamp(30px, 9vw, 42px);
   }
@@ -989,5 +989,72 @@ main > section#certificates {
   }
   #work .project-filters button {
     padding-inline: var(--space-1);
+  }
+}
+
+main > section#about {
+  width: min(1120px, calc(100% - 32px));
+  margin: var(--space-3) auto 0 !important;
+  scroll-margin-top: var(--space-3);
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr);
+  gap: var(--space-6);
+  align-items: start;
+  padding: var(--space-6) !important;
+  border: 1px solid var(--bd);
+  border-radius: 24px;
+  background: linear-gradient(125deg, var(--card), var(--bg));
+  box-shadow: 0 12px 32px var(--soft-shadow);
+}
+body.light #about {
+  background: linear-gradient(120deg, #e2e1ff, #f9f8ff 55%, #edf7ff);
+}
+#about-title {
+  font-size: clamp(36px, 4vw, 56px);
+}
+#about .about-degree {
+  margin: var(--space-3) 0 var(--space-1);
+  color: var(--a);
+  font: 600 21px/1.4 var(--display);
+}
+#about .about-university {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0;
+}
+#about .about-story {
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--bd);
+}
+#about .about-story p {
+  color: var(--fg);
+  font-size: 17px;
+  line-height: 1.65;
+  margin: 0 0 var(--space-2);
+}
+#about .about-story a {
+  color: var(--a);
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+#about .about-story a:hover {
+  text-decoration: underline;
+}
+#about .about-story .text-link {
+  margin: 0;
+  gap: var(--space-1);
+}
+#about + .experience-section {
+  margin-top: var(--space-3) !important;
+}
+@media (max-width: 760px) {
+  main > section#about {
+    grid-template-columns: 1fr;
+    padding: var(--space-3) !important;
+    gap: var(--space-3);
+  }
+  #about .about-story {
+    padding: var(--space-3) 0 0;
+    border-left: none;
+    border-top: 1px solid var(--bd);
   }
 }
