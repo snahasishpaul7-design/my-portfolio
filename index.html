@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tonmoy Paul | CSE Portfolio</title>
+<title>Snahasish Paul Tonmoy | Data Analytics & Software</title>
 <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="enhancements.css?v=neon-layout-20261120" />
     <link rel="stylesheet" href="palette.css" />
@@ -292,6 +292,7 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
   .site-footer{padding-top:20px!important;padding-bottom:20px!important}
 }
 </style>
+<link rel="stylesheet" href="portfolio.css">
 </head>
 <body>
 <div id="prog"></div>
@@ -304,6 +305,8 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
   <a class="logo mono" href="#home" aria-label="Tonmoy Paul home">Tonmoy Paul</a>
   <div class="header-actions">
     <a class="header-direct-link" href="#about">About</a>
+    <a class="header-direct-link" href="#work">Projects</a>
+    <a class="header-direct-link" href="#certificates">Certificates</a>
     <a class="header-direct-link" href="#contact">Contact</a>
     <button id="quick-nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="quick-nav-links" onclick="const m=document.getElementById('quick-nav-links');const open=m.hidden;m.hidden=!open;this.setAttribute('aria-expanded',String(open));this.setAttribute('aria-label',open?'Close menu':'Open menu')">☰</button>
   </div>
@@ -320,15 +323,18 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
 
 <main>
 <section id="home">
-  <div class="tag">Portfolio / CSE · Data · Software</div>
-  <h1>I build with <span>data and code</span></h1>
-  <div class="typed" id="typed"></div>
-  <div class="btns">
-    <a href="#work" class="btn fill">View Projects</a>
-    <a href="#contact" class="btn">Contact Me</a>
+  <div class="intro">
+    <p class="role">Computer Science &amp; Engineering student · AIUB</p>
+    <h1>Snahasish Paul<br><span>Tonmoy</span></h1>
+    <p class="summary">I analyze data with Python, build dashboards in Power BI and Tableau, and explore machine learning through projects.</p>
+    <div class="btns">
+      <a href="#work" class="btn fill">View Projects <span aria-hidden="true">↗</span></a>
+      <a href="#contact" class="btn">Contact Me</a>
+    </div>
   </div>
-  
-<img class="hero-portrait" src="assets/portrait.jpeg" alt="Snahasish Paul Tonmoy" loading="eager" />
+  <figure class="profile-photo">
+    <img class="hero-portrait" src="assets/portrait.jpeg" alt="Snahasish Paul Tonmoy" loading="eager">
+  </figure>
 </section>
 
 <section class="about section-shell section-pad" id="about" aria-labelledby="about-title">
@@ -376,7 +382,7 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
         <div class="project-grid" id="project-grid">
           <a class="project-card project-featured" data-category="apps" href="https://github.com/snahasishpaul7-design/c-project-" target="_blank" rel="noreferrer">
             <div class="project-art art-med"><div class="art-window"><div class="art-bar"><span></span><span></span><span></span></div><div class="art-layout"><div class="art-sidebar"></div><div class="art-content"><i></i><i></i><i></i><div class="art-chart"></div></div></div></div><span class="art-label">01 / TEAM WINDOWS APP</span></div>
-            <div class="project-info"><div><span class="project-type">WINDOWS DESKTOP APP · YOUR TEAM CONTRIBUTION: LOGIN, REGISTER &amp; DATABASE</span><h3>MediCare Pharmacy Management</h3><p>A C# Windows Forms app for customer orders, prescription uploads, medicine stock, and pharmacist/admin workflows.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>C#</span><span>.NET Framework</span><span>SQL Server</span></div>
+            <div class="project-info"><div><span class="project-type">WINDOWS DESKTOP APP · MY CONTRIBUTION: LOGIN, REGISTRATION &amp; DATABASE</span><h3>MediCare Pharmacy Management</h3><p>A C# Windows Forms app for customer orders, prescription uploads, medicine stock, and pharmacist/admin workflows.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>C#</span><span>.NET Framework</span><span>SQL Server</span></div>
           </a>
           <a class="project-card" data-category="apps" href="https://github.com/snahasishpaul7-design/Medicare" target="_blank" rel="noreferrer">
             <div class="project-art art-sim"><div class="sim-card"><span class="sim-badge">FIGMA / WORKFLOW</span><div class="sim-row"><i></i><b></b></div><div class="sim-row"><i></i><b></b></div><div class="sim-actions"><span>CUSTOMER</span><span>PHARMACY</span></div></div><span class="art-label">02 / FIGMA DESIGN</span></div>
@@ -410,7 +416,7 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
       </section>
 <section class="credentials section-shell section-pad" id="certificates" aria-labelledby="cert-title">
         <div class="section-heading"><div class="eyebrow"><span class="eyebrow-line"></span> MILESTONES ALONG THE WAY</div><span class="section-number">03 — LEARNING</span></div>
-        <div class="credentials-head"><div><h2 class="section-title" id="cert-title">Proof of <span class="gradient-text">progress.</span></h2><p class="section-subtitle">Every new skill starts with a first step. Here are a few of mine.</p></div><div class="certificate-owner-actions"><button class="button button-outline" id="owner-access" type="button">Owner access</button><button class="button button-outline" id="add-certificate" type="button" hidden><span aria-hidden="true">＋</span> Add certificate</button><button class="button button-outline" id="delete-certificates" type="button" hidden aria-pressed="false">Delete certificates</button></div></div>
+        <div class="credentials-head"><div><h2 class="section-title" id="cert-title">Certificates</h2><p class="section-subtitle">Courses and credentials in software, data, and AI.</p></div><div class="certificate-owner-actions"><button class="button button-outline" id="owner-access" type="button">Owner access</button><button class="button button-outline" id="add-certificate" type="button" hidden><span aria-hidden="true">＋</span> Add certificate</button><button class="button button-outline" id="delete-certificates" type="button" hidden aria-pressed="false">Delete certificates</button></div></div>
         <div class="certificate-grid" id="certificate-grid" aria-live="polite"></div>
         <p class="certificate-note"><span class="note-star">✳</span> Certificate publishing is available to the portfolio owner.</p>
       </section>
@@ -487,18 +493,6 @@ function draw(){
   requestAnimationFrame(draw);
 }
 if(!reduce)draw();
-
-/* ---------- Typing effect ---------- */
-/* ---------- Typing effect ---------- */
-const lines=['Data Analysis','Working with Data','Aspiring Machine Learning Engineer'];
-const typed=document.getElementById('typed');let li=0,ci=0,del=false;
-(function type(){
-  const w=lines[li];
-  typed.textContent='> '+w.slice(0,ci);
-  if(!del&&ci===w.length){del=true;return setTimeout(type,1400);}
-  if(del&&ci===0){del=false;li=(li+1)%lines.length;}
-  ci+=del?-1:1;setTimeout(type,del?40:90);
-})();
 
 /* ---------- Scroll reveal + counters ---------- */
 const io=new IntersectionObserver(es=>es.forEach(e=>{
