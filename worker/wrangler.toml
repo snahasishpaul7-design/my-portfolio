@@ -1,3 +1,14 @@
 name = "tonmoy-portfolio-cert-upload-v2-2026"
 main = "worker.js"
 compatibility_date = "2026-11-11"
+
+[durable_objects]
+bindings = [{ name = "OWNER_AUTH", class_name = "OwnerAuth" }]
+
+[[migrations]]
+tag = "owner-auth-v1"
+new_sqlite_classes = ["OwnerAuth"]
+
+[[send_email]]
+name = "EMAIL"
+destination_address = "snahasishpaul7@gmail.com"
