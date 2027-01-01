@@ -289,7 +289,98 @@ async function renderCertificates() {
   }
 }
 
+const resetForm = document.querySelector("#owner-reset-form");
+const forgotButton = document.querySelector("#forgot-password");
+const resetStatus = document.querySelector("#reset-status");
+const sendCode = document.querySelector("#send-code");
+const savePassword = document.querySelector("#save-password");
+const resetFields = document.querySelector("#reset-fields");
+const resetCode = document.querySelector("#reset-code");
+const newPassword = document.querySelector("#new-password");
+const confirmPassword = document.querySelector("#confirm-password");
+
+async function resetRequest(path, data = {}) {
+  const response = await fetch(publicCertificateEndpoint.replace(/\/+$/, "") + "/reset/" + path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data)
+  });
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Password reset is unavailable.");
+  return result;
+}
+
+function showLogin() {
+  resetForm.reset();
+  resetForm.hidden = true;
+  ownerLoginForm.hidden = false;
+  ownerLoginDialog.setAttribute("aria-labelledby", "owner-login-title");
+  ownerLoginDialog.removeAttribute("aria-label");
+  ownerPasswordInput.focus();
+}
+
+forgotButton.addEventListener("click", () => {
+  ownerLoginForm.reset();
+  ownerLoginForm.hidden = true;
+  resetForm.hidden = false;
+  resetStatus.textContent = "";
+  ownerLoginDialog.setAttribute("aria-label", "Reset password");
+  ownerLoginDialog.removeAttribute("aria-labelledby");
+  sendCode.focus();
+});
+document.querySelector("#back-to-login").addEventListener("click", showLogin);
+ownerLoginDialog.addEventListener("close", () => {
+  resetForm.reset();
+  ownerLoginForm.reset();
+  resetForm.hidden = true;
+  ownerLoginForm.hidden = false;
+  ownerLoginDialog.setAttribute("aria-labelledby", "owner-login-title");
+});
+
+sendCode.addEventListener("click", async () => {
+  sendCode.disabled = true;
+  resetStatus.textContent = "Sending code…";
+  try {
+    const result = await resetRequest("send");
+    if (!result.sent) throw new Error("Could not send a code.");
+    resetFields.hidden = savePassword.hidden = false;
+    resetStatus.textContent = "Check your Gmail for the code. Use at least 12 characters for the new password.";
+    sendCode.textContent = "Resend code";
+    resetCode.focus();
+    setTimeout(() => { sendCode.disabled = false; }, 60000);
+  } catch (error) {
+    resetStatus.textContent = error.message;
+    sendCode.disabled = false;
+  }
+});
+
+resetForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  if (newPassword.value !== confirmPassword.value) {
+    resetStatus.textContent = "Passwords do not match.";
+    confirmPassword.focus();
+    return;
+  }
+  savePassword.disabled = true;
+  try {
+    const result = await resetRequest("confirm", { code: resetCode.value, password: newPassword.value });
+    if (!result.changed) throw new Error("Could not update the password.");
+    ownerPasswordValue = "";
+    resetFields.hidden = savePassword.hidden = true;
+    sendCode.textContent = "Send code";
+    showLogin();
+    ownerLoginError.textContent = "Password changed. Sign in with your new password.";
+  } catch (error) {
+    resetStatus.textContent = error.message;
+  } finally {
+    savePassword.disabled = false;
+  }
+});
+
 ownerAccessButton.addEventListener("click", () => {
+  resetRequest("status").then(result => { forgotButton.hidden = !result.enabled; }).catch(() => {
+    forgotButton.hidden = true;
+  });
   ownerLoginForm.reset();
   ownerLoginError.textContent = "";
   ownerLoginDialog.showModal();
@@ -312,6 +403,7 @@ ownerLoginForm.addEventListener("submit", async (event) => {
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.authorized) throw new Error(result.error || "Upload password is incorrect.");
     ownerPasswordValue = password;
+    ownerLoginForm.reset();
     ownerLoginDialog.close();
     ownerAccessButton.hidden = true;
     addCertificateButton.hidden = false;
