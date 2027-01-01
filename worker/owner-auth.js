@@ -1,5 +1,7 @@
 import { DurableObject } from "cloudflare:workers";
 
+const ownerEmail = "snahasishpaul7@gmail.com";
+const ownerPhone = "01811655601";
 const encoder = new TextEncoder();
 const hex = bytes => Array.from(new Uint8Array(bytes), n => n.toString(16).padStart(2, "0")).join("");
 
@@ -85,7 +87,7 @@ export class OwnerAuth extends DurableObject {
     try {
       await this.env.EMAIL.send({
         from: this.env.RESET_FROM,
-        to: this.env.OWNER_EMAIL,
+        to: ownerEmail,
         subject: "Portfolio password reset",
         text: "Your portfolio reset code is " + code + ". It expires in 10 minutes. If you did not request a reset, ignore this email."
       });
@@ -128,7 +130,7 @@ export class OwnerAuth extends DurableObject {
   }
 
   async fetch(request) {
-    const { action, password, code, token, currentPassword } = await request.json();
+    const { action, password, code, token, currentPassword, email, phone } = await request.json();
     return this.ctx.blockConcurrencyWhile(async () => {
       if (action === "login") return Response.json(await this.login(password));
       if (action === "session" || action === "logout") {
@@ -144,6 +146,13 @@ export class OwnerAuth extends DurableObject {
       }
       if (typeof currentPassword !== "string" || !await this.verify(currentPassword)) {
         return Response.json({ status: 403, error: "Current password is incorrect." }, { status: 403 });
+      }
+      if (typeof email !== "string" || email.trim().toLowerCase() !== ownerEmail ||
+          typeof phone !== "string" || phone.trim() !== ownerPhone) {
+        return Response.json({ status: 403, error: "Declined. The email and phone number must match the owner’s details." }, { status: 403 });
+      }
+      if (!this.env.EMAIL || !this.env.RESET_FROM || !this.env.RESET_SECRET) {
+        return Response.json({ status: 503, error: "Email verification is not configured yet." }, { status: 503 });
       }
       const result = action === "send" ? await this.sendCode() : await this.reset(code, password);
       return Response.json(result, { status: result.status });
