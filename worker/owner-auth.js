@@ -49,6 +49,7 @@ export class OwnerAuth extends DurableObject {
     const token = crypto.randomUUID() + crypto.randomUUID();
     const expires = Date.now() + 600000;
     const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(token)));
+    await this.storage.delete("otp");
     await this.storage.put("session", { digest, expires });
     await this.scheduleCleanup();
     return { authorized: true, token, expires };
@@ -56,7 +57,7 @@ export class OwnerAuth extends DurableObject {
 
   async checkSession(token) {
     const session = await this.storage.get("session");
-    if (!token || !session || session.expires <= Date.now()) return false;
+    if (typeof token !== "string" || !token || !session || session.expires <= Date.now()) return false;
     const digest = hex(await crypto.subtle.digest("SHA-256", encoder.encode(token)));
     return equal(digest, session.digest);
   }
@@ -79,7 +80,7 @@ export class OwnerAuth extends DurableObject {
     const nonce = crypto.randomUUID();
     const digest = await otpHash(code, nonce, this.env.RESET_SECRET);
     await this.storage.put("quota", { attempts: [...quota.attempts, now], last: now });
-    await this.storage.put("otp", { nonce, digest, expires: now + 600000, remaining: 5 });
+    await this.storage.put("otp", { nonce, digest, session: (await this.storage.get("session")).digest, expires: now + 600000, remaining: 5 });
     await this.scheduleCleanup();
     try {
       await this.env.EMAIL.send({
@@ -101,7 +102,7 @@ export class OwnerAuth extends DurableObject {
     }
     const invalid = { status: 400, error: "The code is invalid or expired." };
     const otp = await this.storage.get("otp");
-    if (!otp || otp.expires <= Date.now() || typeof code !== "string" || !/^\d{6}$/.test(code)) return invalid;
+    if (!otp || otp.session !== (await this.storage.get("session"))?.digest || otp.expires <= Date.now() || typeof code !== "string" || !/^\d{6}$/.test(code)) return invalid;
     if (!equal(await otpHash(code, otp.nonce, this.env.RESET_SECRET), otp.digest)) {
       if (--otp.remaining === 0) await this.storage.delete("otp");
       else await this.storage.put("otp", otp);
@@ -127,15 +128,23 @@ export class OwnerAuth extends DurableObject {
   }
 
   async fetch(request) {
-    const { action, password, code } = await request.json();
+    const { action, password, code, token, currentPassword } = await request.json();
     return this.ctx.blockConcurrencyWhile(async () => {
       if (action === "login") return Response.json(await this.login(password));
       if (action === "session" || action === "logout") {
         const authorized = await this.checkSession(password);
-        if (authorized && action === "logout") await this.storage.delete("session");
+        if (authorized && action === "logout") {
+          await this.storage.delete(["session", "otp"]);
+        }
         return Response.json({ authorized });
       }
       if (action !== "send" && action !== "reset") return Response.json({ error: "Unknown action." }, { status: 400 });
+      if (!await this.checkSession(token)) {
+        return Response.json({ status: 401, error: "Unlock Owner access again." }, { status: 401 });
+      }
+      if (typeof currentPassword !== "string" || !await this.verify(currentPassword)) {
+        return Response.json({ status: 403, error: "Current password is incorrect." }, { status: 403 });
+      }
       const result = action === "send" ? await this.sendCode() : await this.reset(code, password);
       return Response.json(result, { status: result.status });
     });
