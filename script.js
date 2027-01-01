@@ -100,7 +100,65 @@ const maxFileSize = 8 * 1024 * 1024;
 const objectUrls = new Set();
 let publicCertificates = [];
 let revealObserver;
-let ownerPasswordValue = "";
+let ownerToken = "";
+let sessionTimer;
+const sessionKey = "portfolio-owner-session";
+const logoutButton = document.querySelector("#owner-logout");
+const sessionStatus = document.querySelector("#owner-session");
+
+function endSession(message = "") {
+  clearInterval(sessionTimer);
+  ownerToken = "";
+  sessionStorage.removeItem(sessionKey);
+  ownerAccessButton.hidden = false;
+  addCertificateButton.hidden = deleteCertificatesButton.hidden = logoutButton.hidden = true;
+  grid.classList.remove("delete-mode");
+  grid.querySelectorAll(".cert-delete").forEach(button => { button.tabIndex = -1; });
+  if (dialog.open) dialog.close();
+  sessionStatus.textContent = message;
+}
+
+function startSession({ token, expires }) {
+  if (!token || !Number.isFinite(expires) || expires <= Date.now()) throw new Error("Please sign in again.");
+  ownerToken = token;
+  sessionStorage.setItem(sessionKey, JSON.stringify({ token, expires }));
+  ownerAccessButton.hidden = true;
+  addCertificateButton.hidden = deleteCertificatesButton.hidden = logoutButton.hidden = false;
+  deleteCertificatesButton.textContent = "Delete certificates";
+  deleteCertificatesButton.setAttribute("aria-pressed", "false");
+  clearInterval(sessionTimer);
+  function updateTime() {
+    const seconds = Math.ceil((expires - Date.now()) / 1000);
+    if (seconds <= 0) return endSession("Session expired. Sign in again.");
+    sessionStatus.textContent = "Session " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  }
+  updateTime();
+  sessionTimer = setInterval(updateTime, 1000);
+}
+
+async function sessionRequest(path, token) {
+  return fetch(publicCertificateEndpoint.replace(/\/+$/, "") + "/" + path, {
+    method: "POST", headers: { Authorization: "Bearer " + token }
+  });
+}
+
+async function restoreSession() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(sessionKey));
+    if (!saved || !publicCertificateEndpoint) return;
+    const response = await sessionRequest("session", saved.token);
+    if (!response.ok) return endSession("Session expired. Sign in again.");
+    startSession(saved);
+  } catch {
+    endSession();
+  }
+}
+
+logoutButton.addEventListener("click", () => {
+  const token = ownerToken;
+  endSession();
+  sessionRequest("logout", token).catch(() => {});
+});
 
 if (!publicCertificateEndpoint) ownerAccessButton.hidden = true;
 
@@ -365,7 +423,7 @@ resetForm.addEventListener("submit", async event => {
   try {
     const result = await resetRequest("confirm", { code: resetCode.value, password: newPassword.value });
     if (!result.changed) throw new Error("Could not update the password.");
-    ownerPasswordValue = "";
+    endSession();
     resetFields.hidden = savePassword.hidden = true;
     sendCode.textContent = "Send code";
     showLogin();
@@ -402,14 +460,9 @@ ownerLoginForm.addEventListener("submit", async (event) => {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok || !result.authorized) throw new Error(result.error || "Upload password is incorrect.");
-    ownerPasswordValue = password;
+    startSession(result);
     ownerLoginForm.reset();
     ownerLoginDialog.close();
-    ownerAccessButton.hidden = true;
-    addCertificateButton.hidden = false;
-    deleteCertificatesButton.hidden = false;
-    deleteCertificatesButton.textContent = "Delete certificates";
-    deleteCertificatesButton.setAttribute("aria-pressed", "false");
   } catch (error) {
     ownerLoginError.textContent = error.message || "Could not verify the owner password.";
   }
@@ -497,7 +550,7 @@ form.addEventListener("submit", async (event) => {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${ownerPasswordValue}`,
+          Authorization: `Bearer ${ownerToken}`,
         },
         body: JSON.stringify({
           title: record.title,
@@ -510,6 +563,7 @@ form.addEventListener("submit", async (event) => {
         }),
       });
       const result = await response.json().catch(() => ({}));
+      if (response.status === 401) endSession("Session expired. Sign in again.");
       if (!response.ok) throw new Error(result.error || "Could not publish this certificate.");
       publicCertificates.unshift(result.certificate);
       dialog.close();
@@ -535,10 +589,11 @@ grid.addEventListener("click", async (event) => {
     if (button.dataset.public === "true") {
       const response = await fetch(publicCertificateEndpoint, {
         method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerPasswordValue}` },
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken}` },
         body: JSON.stringify({ action: "delete", certificateId: id }),
       });
       const result = await response.json().catch(() => ({}));
+      if (response.status === 401) endSession("Session expired. Sign in again.");
       if (!response.ok) throw new Error(result.error || "Could not delete this certificate.");
       publicCertificates = publicCertificates.filter((certificate) => certificate.id !== id);
     } else {
@@ -640,3 +695,4 @@ if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches && "Intersect
 renderCertificates();
 loadPublicCertificates();
 showNewPublicRepositories();
+restoreSession();
