@@ -128,9 +128,13 @@ export default {
       return reply(result, result.status, origin);
     }
     const suppliedPassword = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    const { authorized } = await auth({ action: "verify", password: suppliedPassword });
-    if (!authorized) return reply({ error: "Upload password is incorrect." }, 401, origin);
-    if (pathname === "/authorize") return reply({ authorized: true }, 200, origin);
+    if (pathname === "/authorize") {
+      const result = await auth({ action: "login", password: suppliedPassword });
+      return result.authorized ? reply(result, 200, origin) : reply({ error: "Upload password is incorrect." }, 401, origin);
+    }
+    const { authorized } = await auth({ action: pathname === "/logout" ? "logout" : "session", password: suppliedPassword });
+    if (!authorized) return reply({ error: "Session expired. Sign in again." }, 401, origin);
+    if (pathname === "/logout" || pathname === "/session") return reply({ authorized: true }, 200, origin);
     if (pathname !== "") return reply({ error: "Not found." }, 404, origin);
 
     let data;
