@@ -189,7 +189,7 @@ a, button {
     transition: inset .48s ease, border-radius .48s ease, box-shadow .48s ease, opacity .48s ease;
   }
   .profile-photo:hover .glass-frame {
-    opacity: 0;
+    opacity: 0 !important;
   }
   #home .profile-photo:hover .hero-portrait {
     /* The 5:6 portrait becomes a square crop around the face. */
