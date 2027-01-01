@@ -106,7 +106,7 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
     if (request.method !== "POST") return reply({ error: "Use POST to publish a certificate." }, 405, origin);
     const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
-    const canReset = Boolean(env.OWNER_AUTH && env.EMAIL && env.RESET_FROM && env.RESET_SECRET);
+    const canReset = Boolean(env.OWNER_AUTH && (env.GMAIL_APP_PASSWORD || (env.EMAIL && env.RESET_FROM)));
     if (pathname === "/reset/status") return reply({ enabled: canReset }, 200, origin);
     if (!env.GITHUB_TOKEN || !env.OWNER_AUTH) return reply({ error: "The uploader is not configured." }, 503, origin);
 
