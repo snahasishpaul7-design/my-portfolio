@@ -142,7 +142,7 @@ html{scroll-padding-top:90px!important}
   .btn,.fill{will-change:transform}
   @media(max-width:800px){#panel{grid-template-columns:1fr}}
 </style>
-<script src="script.js?v=certificate-controls-20261208" defer></script>
+<script src="script.js?v=projects-2" defer></script>
 
 <style>
 .logo{color:#00f5d4;text-decoration:none;font-weight:700;white-space:nowrap}
@@ -354,17 +354,13 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
         <div class="project-toolbar">
           <h2 class="section-title" id="work-title"><span class="brand-mark" aria-hidden="true">TP</span>Projects</h2>
           <div class="project-filters" role="group" aria-label="Filter projects">
-            <button type="button" data-filter="all" aria-pressed="true">All projects <span id="project-count">8</span></button>
+            <button type="button" data-filter="all" aria-pressed="true">All projects <span id="project-count">7</span></button>
             <button type="button" data-filter="apps" aria-pressed="false">Apps</button>
             <button type="button" data-filter="ai-data" aria-pressed="false">AI &amp; data</button>
             <button type="button" data-filter="coursework" aria-pressed="false">Coursework</button>
           </div>
         </div>
         <div class="project-grid" id="project-grid">
-          <a class="project-card project-featured" data-category="apps" href="https://github.com/snahasishpaul7-design/c-project-" target="_blank" rel="noreferrer">
-            <div class="project-art art-med"><div class="art-window"><div class="art-bar"><span></span><span></span><span></span></div><div class="art-layout"><div class="art-sidebar"></div><div class="art-content"><i></i><i></i><i></i><div class="art-chart"></div></div></div></div><span class="art-label">01 / TEAM WINDOWS APP</span></div>
-            <div class="project-info"><div><span class="project-type">WINDOWS DESKTOP APP · MY CONTRIBUTION: LOGIN, REGISTRATION &amp; DATABASE</span><h3>MediCare Pharmacy Management</h3><p>A Windows desktop app for customer orders, prescription uploads, medicine stock, and pharmacist/admin workflows.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>Windows Forms</span><span>.NET Framework</span><span>SQL Server</span></div>
-          </a>
           <a class="project-card" data-category="apps" href="https://github.com/snahasishpaul7-design/Medicare" target="_blank" rel="noreferrer">
             <div class="project-art art-sim"><div class="sim-card"><span class="sim-badge">FIGMA / WORKFLOW</span><div class="sim-row"><i></i><b></b></div><div class="sim-row"><i></i><b></b></div><div class="sim-actions"><span>CUSTOMER</span><span>PHARMACY</span></div></div><span class="art-label">02 / FIGMA DESIGN</span></div>
             <div class="project-info"><div><span class="project-type">FIGMA · PHARMACY WORKFLOW</span><h3>Medicare Workflow Design</h3><p>A Figma workflow project for customer, pharmacist, delivery, salesperson, and admin roles in a pharmacy service.</p></div><span class="project-arrow" aria-hidden="true">↗</span></div><div class="project-tags"><span>Figma</span><span>Workflow design</span><span>Team project</span></div>
@@ -621,7 +617,7 @@ const cmds={
   help:()=>'Commands: about, skills, projects, certificates, contact, clear',
   about:()=>'CSE student at AIUB in Dhaka, working toward a career in machine learning and AI engineering.',
   skills:()=>skills.map(s=>s[0]).join(', '),
-  projects:()=>{location.hash='#work';return 'Featured work: MediCare Pharmacy Management, Pandas Practice Lab, NumPy Array Toolkit, and OpenCV Visual Lab.'},
+  projects:()=>{location.hash='#work';return 'Featured work: Medicare Workflow Design in Figma, Superstore Sales Dashboard, Pandas Practice Lab, and OpenCV Visual Lab.'},
   certificates:()=>{location.hash='#certificates';return 'Open the Certificates section to see course and data analytics achievements.'},
   contact:()=>{location.hash='#contact';return 'Email: snahasishpaul7@gmail.com | GitHub: github.com/snahasishpaul7-design | Facebook: tonmoy.pal.722445'},
   clear:()=>{out.innerHTML='';return null}
