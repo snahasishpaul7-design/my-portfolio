@@ -158,29 +158,6 @@ html{scroll-padding-top:90px!important}
 #lab .term{max-width:900px!important}#lab #out{height:220px!important;color:#dce7f5!important;font-size:14px!important;line-height:1.7!important}
 @media(max-width:680px){.about-grid{grid-template-columns:1fr!important;gap:18px!important}.about-copy{font-size:15px!important;line-height:1.7!important}.section-heading{margin-bottom:24px!important}}
 </style>
-<style id="about-centered-readable">
-#about{display:block!important;width:min(1000px,calc(100% - 48px))!important;margin:0 auto!important;text-align:left!important}
-#about .section-heading{width:100%!important;margin:0 auto 30px!important}
-#about .about-grid{display:grid!important;width:100%!important;max-width:1000px!important;margin:0 auto!important;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)!important;gap:clamp(28px,5vw,64px)!important;align-items:start!important}
-#about .section-title{color:#f8fafc!important}
-#about .about-copy{width:100%!important;max-width:68ch!important;color:#f1f5f9!important;font-size:clamp(15px,1.15vw,17px)!important;line-height:1.8!important;text-align:left!important}
-#about .about-copy p{margin:0 0 16px!important}
-@media(max-width:760px){#about{width:calc(100% - 36px)!important}#about .section-heading{margin-bottom:24px!important}#about .about-grid{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}#about .about-copy{max-width:none!important;font-size:15px!important;line-height:1.72!important}}
-</style>
-<style id="about-single-column-center">
-#about{width:min(1000px,calc(100% - 48px))!important;margin:0 auto!important}
-#about .section-heading{display:flex!important;justify-content:center!important;position:relative!important;text-align:center!important}
-#about .section-heading .section-number{position:absolute!important;right:0!important}
-#about .about-grid{display:grid!important;grid-template-columns:minmax(0,760px)!important;justify-content:center!important;justify-items:center!important;width:100%!important;max-width:760px!important;margin:0 auto!important;gap:22px!important;text-align:center!important}
-#about .section-title{width:100%!important;max-width:18ch!important;margin:0 auto!important;text-align:center!important;color:#f8fafc!important}
-#about .about-copy{width:100%!important;max-width:68ch!important;margin:0 auto!important;color:#f4f6fb!important;text-align:center!important;font-size:clamp(15px,1.15vw,17px)!important;line-height:1.8!important}
-#about .about-copy p{margin:0 0 16px!important}
-#about .about-copy .text-link{justify-content:center!important;color:#55dfcf!important}
-@media(max-width:760px){#about{width:calc(100% - 36px)!important}#about .about-grid{grid-template-columns:minmax(0,1fr)!important;gap:18px!important}#about .section-heading .section-number{position:static!important;margin-left:auto!important}#about .about-copy{font-size:15px!important;line-height:1.72!important}}
-
-#about .section-title{color:#ffffff!important}
-#about .about-copy{color:#ffffff!important}
-</style>
 <style id="hero-role-centered">
 #home{align-items:center!important;text-align:center!important}
 #home .typed{display:block!important;width:min(100%,980px)!important;max-width:980px!important;align-self:center!important;text-align:center!important;color:#ffffff!important;font-size:clamp(1.25rem,3vw,1.8rem)!important;line-height:1.4!important;margin:12px auto 24px!important;min-height:1.5em!important}
@@ -292,7 +269,7 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
   .site-footer{padding-top:20px!important;padding-bottom:20px!important}
 }
 </style>
-<link rel="stylesheet" href="portfolio.css?v=projects-1">
+<link rel="stylesheet" href="portfolio.css?v=about-1">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script defer src="visual.js?v=3"></script>
@@ -340,17 +317,18 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
 </section>
 
 <section class="about section-shell section-pad" id="about" aria-labelledby="about-title">
-        <div class="section-heading"><div class="eyebrow"><span class="brand-mark" aria-hidden="true">TP</span> A LITTLE ABOUT ME</div></div>
-        <div class="about-grid">
-          <h2 class="section-title" id="about-title">CSE student building<br />with <span class="gradient-text">data and software</span></h2>
-          <div class="about-copy">
-            <p>I’m a Computer Science and Engineering student at American International University-Bangladesh (AIUB). I’m building practical skills in Python, data analytics, machine learning, and software development.</p>
-            <p>I work on data analysis projects, using Pandas to explore data and Power BI and Tableau to build visualizations. My goal is to become a Machine Learning Engineer.</p>
-            <p>I’m strengthening my technical foundation through coursework and hands-on projects. I’m open to internships and collaborations where I can learn and contribute.</p>
-            <a class="text-link" href="https://github.com/snahasishpaul7-design" target="_blank" rel="noreferrer">A window into my GitHub <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-      </section>
+  <div class="about-profile">
+    <h2 class="section-title" id="about-title"><span class="brand-mark" aria-hidden="true">TP</span>About me</h2>
+    <p class="about-degree">Computer Science &amp; Engineering student</p>
+    <p class="about-university">American International University-Bangladesh (AIUB)</p>
+  </div>
+  <div class="about-story">
+    <p>I’m Tonmoy, a student in Dhaka. I like starting with a question and using data to answer it. Which products sell well but bring in little profit?</p>
+    <p>In my <a href="https://github.com/snahasishpaul7-design/superstore-sales-dashboard" target="_blank" rel="noreferrer">Superstore dashboard</a>, I used Python, Pandas and Plotly to compare sales and profit across regions, product categories and months.</p>
+    <p>I’m exploring machine learning and looking for internships where I can contribute to a team and learn from experienced engineers.</p>
+    <a class="text-link" href="https://github.com/snahasishpaul7-design" target="_blank" rel="noreferrer">Explore my GitHub <span aria-hidden="true">↗</span></a>
+  </div>
+</section>
 <section class="experience-section section-shell" id="experience" aria-labelledby="experience-title">
         <div class="experience-top"><div class="eyebrow"><span class="brand-mark" aria-hidden="true">TP</span> HANDS ON EXPERIENCE</div><span class="section-number">WHAT I WORK WITH</span></div>
         <div class="experience-intro"><h2 id="experience-title">Skills I bring<br /><span class="gradient-text">into my projects.</span></h2><p>Built through coursework and hands-on work across programming, data, visualization, and design.</p></div>
