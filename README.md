@@ -58,4 +58,4 @@ The portfolio owner can publish a certificate from the [Certificates section](ht
 
 A Cloudflare Worker authorizes the upload and saves the public file in [uploads](assets/certificates/uploads/) and its details in the [certificate list](assets/certificates/public-certificates.json). The live gallery reads this list, so new uploads appear without a manual site update.
 
-[GitHub profile](https://github.com/snahasishpaul7-design) · [Get in touch](https://snahasishpaul7-design.github.io/my-portfolio/#contact)
+[GitHub profile](https://github.com/snahasishpaul7-design) · [LinkedIn](https://www.linkedin.com/in/snahasish-paul-355096454/) · [Get in touch](https://snahasishpaul7-design.github.io/my-portfolio/#contact)
