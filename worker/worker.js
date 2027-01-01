@@ -1,3 +1,5 @@
+export { OwnerAuth } from "./owner-auth.js";
+
 const SITE_ORIGIN = "https://snahasishpaul7-design.github.io";
 const REPOSITORY = "snahasishpaul7-design/my-portfolio";
 const BRANCH = "main";
@@ -25,13 +27,6 @@ function reply(body, status, origin) {
     status,
     headers: { ...corsHeaders(origin), "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
-}
-
-function secureMatch(candidate, expected) {
-  if (!candidate || !expected || candidate.length !== expected.length) return false;
-  let difference = 0;
-  for (let i = 0; i < expected.length; i += 1) difference |= candidate.charCodeAt(i) ^ expected.charCodeAt(i);
-  return difference === 0;
 }
 
 function decodeBase64Utf8(value) {
@@ -110,12 +105,31 @@ export default {
     if (origin !== SITE_ORIGIN) return new Response("Origin not allowed", { status: 403 });
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
     if (request.method !== "POST") return reply({ error: "Use POST to publish a certificate." }, 405, origin);
-    if (!env.GITHUB_TOKEN || !env.UPLOAD_PASSWORD) return reply({ error: "The secure uploader is not configured yet." }, 503, origin);
-
-    const suppliedPassword = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    if (!secureMatch(suppliedPassword, env.UPLOAD_PASSWORD)) return reply({ error: "Upload password is incorrect." }, 401, origin);
-
     const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
+    const canReset = Boolean(env.OWNER_AUTH && env.EMAIL && env.OWNER_EMAIL && env.RESET_FROM && env.RESET_SECRET);
+    if (pathname === "/reset/status") return reply({ enabled: canReset }, 200, origin);
+    if (!env.GITHUB_TOKEN || !env.OWNER_AUTH) return reply({ error: "The uploader is not configured." }, 503, origin);
+
+    const owner = env.OWNER_AUTH.get(env.OWNER_AUTH.idFromName("portfolio-owner"));
+    const auth = async data => {
+      const response = await owner.fetch("https://owner.internal/", { method: "POST", body: JSON.stringify(data) });
+      return response.json();
+    };
+    if (pathname === "/reset/send" || pathname === "/reset/confirm") {
+      if (!canReset) return reply({ error: "Password reset is unavailable." }, 503, origin);
+      if (Number(request.headers.get("Content-Length")) > 2048) return reply({ error: "Invalid request." }, 400, origin);
+      const data = await request.json().catch(() => null);
+      if (!data) return reply({ error: "Invalid request." }, 400, origin);
+      const result = await auth({
+        action: pathname === "/reset/send" ? "send" : "reset",
+        password: data.password,
+        code: data.code
+      });
+      return reply(result, result.status, origin);
+    }
+    const suppliedPassword = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const { authorized } = await auth({ action: "verify", password: suppliedPassword });
+    if (!authorized) return reply({ error: "Upload password is incorrect." }, 401, origin);
     if (pathname === "/authorize") return reply({ authorized: true }, 200, origin);
     if (pathname !== "") return reply({ error: "Not found." }, 404, origin);
 
