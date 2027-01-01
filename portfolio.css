@@ -174,10 +174,41 @@ a, button {
     0 24px 40px var(--soft-shadow);
   transition: box-shadow .35s ease;
 }
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
+  #home .profile-photo .hero-portrait {
+    clip-path: inset(0 round 24px);
+    transition: clip-path .48s ease, filter .48s ease;
+  }
+  .profile-photo .glass-frame {
+    transition: opacity .38s ease;
+  }
+  .profile-photo::before {
+    transition: inset .48s ease, filter .48s ease, opacity .48s ease;
+  }
+  .profile-photo::after {
+    transition: inset .48s ease, border-radius .48s ease, box-shadow .48s ease, opacity .48s ease;
+  }
+  .profile-photo:hover .glass-frame {
+    opacity: 0;
+  }
+  #home .profile-photo:hover .hero-portrait {
+    /* The 5:6 portrait becomes a square crop around the face. */
+    clip-path: inset(0 0 16.6667% round 50%);
+    transform: none !important;
+    filter: none;
+  }
   .profile-photo:hover::after {
-    box-shadow: -14px -10px 55px var(--violet-glow), 16px 12px 56px var(--blue-glow),
-      0 28px 42px var(--soft-shadow);
+    inset: -3px -3px calc(16.6667% - 3px);
+    border-radius: 50%;
+    opacity: 1;
+    background: linear-gradient(135deg, #7dfaff, #9675ff 48%, #fa77ff);
+    box-shadow: 0 0 14px #77eaff, 0 0 36px #9470ffb3, 0 0 72px #5546ff80;
+  }
+  .profile-photo:hover::before {
+    inset: -8% -8% 8.6667%;
+    background: radial-gradient(circle at 28% 36%, #31e6ff91, transparent 60%),
+      radial-gradient(circle at 72% 64%, #d248ff99, transparent 62%);
+    filter: blur(36px);
   }
 }
 #home .profile-photo .hero-portrait {
