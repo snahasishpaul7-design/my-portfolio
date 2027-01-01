@@ -8,7 +8,3 @@ bindings = [{ name = "OWNER_AUTH", class_name = "OwnerAuth" }]
 [[migrations]]
 tag = "owner-auth-v1"
 new_sqlite_classes = ["OwnerAuth"]
-
-[[send_email]]
-name = "EMAIL"
-destination_address = "snahasishpaul7@gmail.com"

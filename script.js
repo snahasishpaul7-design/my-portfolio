@@ -111,8 +111,6 @@ function endSession(message = "") {
   ownerToken = "";
   sessionStorage.removeItem(sessionKey);
   ownerAccessButton.hidden = false;
-  changePasswordButton.hidden = true;
-  if (ownerLoginDialog.open && !resetForm.hidden) ownerLoginDialog.close();
   addCertificateButton.hidden = deleteCertificatesButton.hidden = logoutButton.hidden = true;
   grid.classList.remove("delete-mode");
   grid.querySelectorAll(".cert-delete").forEach(button => { button.tabIndex = -1; });
@@ -125,7 +123,6 @@ function startSession({ token, expires }) {
   ownerToken = token;
   sessionStorage.setItem(sessionKey, JSON.stringify({ token, expires }));
   ownerAccessButton.hidden = true;
-  changePasswordButton.hidden = false;
   addCertificateButton.hidden = deleteCertificatesButton.hidden = logoutButton.hidden = false;
   deleteCertificatesButton.textContent = "Delete certificates";
   deleteCertificatesButton.setAttribute("aria-pressed", "false");
@@ -350,108 +347,7 @@ async function renderCertificates() {
   }
 }
 
-const resetForm = document.querySelector("#owner-reset-form");
-const changePasswordButton = document.querySelector("#change-password");
-const resetStatus = document.querySelector("#reset-status");
-const sendCode = document.querySelector("#send-code");
-const savePassword = document.querySelector("#save-password");
-const resetFields = document.querySelector("#reset-fields");
-const currentPassword = document.querySelector("#current-password");
-const ownerEmail = document.querySelector("#owner-email");
-const ownerPhone = document.querySelector("#owner-phone");
-const resetCode = document.querySelector("#reset-code");
-const newPassword = document.querySelector("#new-password");
-const confirmPassword = document.querySelector("#confirm-password");
-
-async function resetRequest(path, data = {}) {
-  const response = await fetch(publicCertificateEndpoint.replace(/\/+$/, "") + "/reset/" + path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + ownerToken },
-    body: JSON.stringify({
-      ...data,
-      currentPassword: currentPassword.value,
-      email: ownerEmail.value,
-      phone: ownerPhone.value
-    })
-  });
-  const result = await response.json();
-  if (response.status === 401) endSession("Session expired. Sign in again.");
-  if (!response.ok) throw new Error(result.error || "Password change is unavailable.");
-  return result;
-}
-
-changePasswordButton.addEventListener("click", () => {
-  if (!ownerToken) return;
-  ownerLoginForm.reset();
-  ownerLoginForm.hidden = true;
-  resetForm.hidden = false;
-  resetStatus.textContent = "";
-  ownerLoginDialog.setAttribute("aria-label", "Change password");
-  ownerLoginDialog.removeAttribute("aria-labelledby");
-  ownerLoginDialog.showModal();
-  currentPassword.focus();
-  resetRequest("status").then(status => {
-    if (!status.enabled && !resetForm.hidden && !resetStatus.textContent) {
-      resetStatus.textContent = "Gmail codes are unavailable until an email sender is configured. Your current password still works.";
-    }
-  }).catch(() => {
-    if (!resetForm.hidden && !resetStatus.textContent) {
-      resetStatus.textContent = "Could not check email delivery. Please try again later.";
-    }
-  });
-});
-document.querySelector("#back-to-login").addEventListener("click", () => ownerLoginDialog.close());
-ownerLoginDialog.addEventListener("close", () => {
-  resetForm.reset();
-  resetFields.hidden = savePassword.hidden = true;
-  sendCode.textContent = "Send code";
-  sendCode.disabled = false;
-  ownerLoginDialog.removeAttribute("aria-label");
-  ownerLoginForm.reset();
-  resetForm.hidden = true;
-  ownerLoginForm.hidden = false;
-  ownerLoginDialog.setAttribute("aria-labelledby", "owner-login-title");
-});
-
-sendCode.addEventListener("click", async () => {
-  if (![currentPassword, ownerEmail, ownerPhone].every(field => field.reportValidity())) return;
-  sendCode.disabled = true;
-  resetStatus.textContent = "Sending code…";
-  try {
-    const result = await resetRequest("send");
-    if (!result.sent) throw new Error("Could not send a code.");
-    resetFields.hidden = savePassword.hidden = false;
-    resetStatus.textContent = "Check your Gmail for the code. Use at least 12 characters for the new password.";
-    sendCode.textContent = "Resend code";
-    resetCode.focus();
-    setTimeout(() => { sendCode.disabled = false; }, 60000);
-  } catch (error) {
-    resetStatus.textContent = error.message;
-    sendCode.disabled = false;
-  }
-});
-
-resetForm.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (newPassword.value !== confirmPassword.value) {
-    resetStatus.textContent = "Passwords do not match.";
-    confirmPassword.focus();
-    return;
-  }
-  savePassword.disabled = true;
-  try {
-    const result = await resetRequest("confirm", { code: resetCode.value, password: newPassword.value });
-    if (!result.changed) throw new Error("Could not update the password.");
-    endSession();
-    resetFields.hidden = savePassword.hidden = true;
-    sendCode.textContent = "Send code";
-    sessionStatus.textContent = "Password changed. Sign in with your new password.";
-  } catch (error) {
-    resetStatus.textContent = error.message;
-  } finally {
-    savePassword.disabled = false;
-  }
-});
+ownerLoginDialog.addEventListener("close", () => ownerLoginForm.reset());
 
 ownerAccessButton.addEventListener("click", () => {
   ownerLoginForm.reset();

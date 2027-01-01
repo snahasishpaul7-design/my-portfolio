@@ -106,8 +106,6 @@ export default {
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders(origin) });
     if (request.method !== "POST") return reply({ error: "Use POST to publish a certificate." }, 405, origin);
     const pathname = new URL(request.url).pathname.replace(/\/+$/, "");
-    const canReset = Boolean(env.OWNER_AUTH && (env.GMAIL_APP_PASSWORD || (env.EMAIL && env.RESET_FROM)));
-    if (pathname === "/reset/status") return reply({ enabled: canReset }, 200, origin);
     if (!env.GITHUB_TOKEN || !env.OWNER_AUTH) return reply({ error: "The uploader is not configured." }, 503, origin);
 
     const owner = env.OWNER_AUTH.get(env.OWNER_AUTH.idFromName("portfolio-owner"));
@@ -115,24 +113,8 @@ export default {
       const response = await owner.fetch("https://owner.internal/", { method: "POST", body: JSON.stringify(data) });
       return response.json();
     };
-    if (pathname === "/reset/send" || pathname === "/reset/confirm") {
-      const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-      if (!token || !(await auth({ action: "session", password: token })).authorized) {
-        return reply({ error: "Unlock Owner access first." }, 401, origin);
-      }
-      if (Number(request.headers.get("Content-Length")) > 2048) return reply({ error: "Invalid request." }, 400, origin);
-      const data = await request.json().catch(() => null);
-      if (!data) return reply({ error: "Invalid request." }, 400, origin);
-      const result = await auth({
-        action: pathname === "/reset/send" ? "send" : "reset",
-        token,
-        currentPassword: data.currentPassword,
-        email: data.email,
-        phone: data.phone,
-        password: data.password,
-        code: data.code
-      });
-      return reply(result, result.status, origin);
+    if (!["", "/authorize", "/session", "/logout"].includes(pathname)) {
+      return reply({ error: "Not found." }, 404, origin);
     }
     const suppliedPassword = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (pathname === "/authorize") {
@@ -142,7 +124,6 @@ export default {
     const { authorized } = await auth({ action: pathname === "/logout" ? "logout" : "session", password: suppliedPassword });
     if (!authorized) return reply({ error: "Session expired. Sign in again." }, 401, origin);
     if (pathname === "/logout" || pathname === "/session") return reply({ authorized: true }, 200, origin);
-    if (pathname !== "") return reply({ error: "Not found." }, 404, origin);
 
     let data;
     try {
