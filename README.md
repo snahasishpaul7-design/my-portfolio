@@ -28,7 +28,15 @@ I’m working toward a career in **machine learning and AI engineering**. I use 
 
 ## [Certificates and learning milestones](https://snahasishpaul7-design.github.io/my-portfolio/#certificates)
 
-My learning includes DataCamp’s Introduction to Git, LinkedIn Learning’s Learning Docker and the Deloitte Data Analytics Job Simulation on Forage. Open a certificate card on the portfolio to view the full document or credential.
+My latest certificates are linked below. Select a title to open the original document.
+
+| Certificate | Issued by | Completed |
+| --- | --- | --- |
+| [Deloitte Technology Job Simulation](https://snahasishpaul7-design.github.io/my-portfolio/assets/certificates/uploads/public-20261231-deloitte-technology.png) | Forage | 31 Dec 2026 |
+| [Foundations of Prompt Engineering](https://snahasishpaul7-design.github.io/my-portfolio/assets/certificates/uploads/public-20261231-aws-prompt-engineering.pdf) | AWS Training & Certification | 31 Dec 2026 |
+| [Microsoft 365 Copilot Shorts: 20 Skills in 20 Minutes](https://snahasishpaul7-design.github.io/my-portfolio/assets/certificates/uploads/public-20261231-microsoft-365-copilot.pdf) | LinkedIn Learning | 31 Dec 2026 |
+
+[View the full certificate gallery ↗](https://snahasishpaul7-design.github.io/my-portfolio/#certificates)
 
 ## Explore the site
 

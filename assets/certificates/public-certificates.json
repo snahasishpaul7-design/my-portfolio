@@ -1,5 +1,35 @@
 [
   {
+    "id": "public-20261231-deloitte-technology",
+    "title": "Deloitte Technology Job Simulation",
+    "issuer": "Forage",
+    "date": "2026-12",
+    "description": "Completed practical coding and development tasks in Deloitte’s Technology Job Simulation.",
+    "file": "assets/certificates/uploads/public-20261231-deloitte-technology.png",
+    "preview": "assets/certificates/uploads/public-20261231-deloitte-technology.png",
+    "icon": "PNG"
+  },
+  {
+    "id": "public-20261231-aws-prompt-engineering",
+    "title": "Foundations of Prompt Engineering",
+    "issuer": "AWS Training & Certification",
+    "date": "2026-12",
+    "description": "Completed AWS training on the foundations of writing prompts for generative AI.",
+    "file": "assets/certificates/uploads/public-20261231-aws-prompt-engineering.pdf",
+    "preview": "assets/certificates/previews/aws-prompt-engineering.png",
+    "icon": "PDF"
+  },
+  {
+    "id": "public-20261231-microsoft-365-copilot",
+    "title": "Microsoft 365 Copilot Shorts: 20 Skills in 20 Minutes",
+    "issuer": "LinkedIn Learning",
+    "date": "2026-12",
+    "description": "Completed a LinkedIn Learning course covering Microsoft 365 Copilot and artificial intelligence.",
+    "file": "assets/certificates/uploads/public-20261231-microsoft-365-copilot.pdf",
+    "preview": "assets/certificates/previews/microsoft-365-copilot.png",
+    "icon": "PDF"
+  },
+  {
     "id": "public-1796902228514-244fdcd5",
     "title": "Learning Docker.",
     "issuer": "LinkedIn Learning",
