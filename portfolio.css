@@ -660,3 +660,137 @@ body.light:not(.auto-sky) #home .intro h1 span {
     font-size: 26px;
   }
 }
+
+/* Readable text on both the daylight and night palettes. */
+body.light {
+  --fg: #151b35;
+  --muted: #343e59;
+  --a: #50339f;
+  --bd: #b9b5d0;
+}
+#contact .contact-details > a {
+  padding: var(--space-3);
+  gap: var(--space-2);
+  text-align: left;
+  border-color: var(--bd);
+}
+#contact .contact-details > a > span:nth-child(2) {
+  color: var(--fg);
+  font: 600 17px/1.45 var(--sans);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#contact .contact-details small {
+  font: 600 12px/1.5 var(--sans);
+  color: var(--muted) !important;
+  letter-spacing: .06em;
+  margin-bottom: 4px;
+}
+#contact .contact-symbol, #certificate-grid .cert-icon {
+  color: var(--a);
+  background: color-mix(in srgb, var(--a) 9%, var(--card));
+  border-color: var(--bd);
+  font: 700 14px var(--sans);
+}
+#contact .contact-details b, .all-projects span, .certificate-note .note-star {
+  color: var(--a);
+}
+#contact .contact-details > a:hover {
+  background: color-mix(in srgb, var(--a) 8%, var(--card));
+}
+#contact .contact-coordinate, #contact .contact-coordinate span,
+.site-footer, .site-footer .wordmark-light, .site-footer .back-top,
+.new-repo-note, .certificate-note, #certificate-grid .cert-date {
+  color: var(--muted) !important;
+  font: 500 13px/1.6 var(--sans);
+}
+.site-footer .wordmark, .all-projects, #certificates .button-outline,
+#certificates .button-outline > span {
+  color: var(--fg) !important;
+}
+#certificates .button-outline, .all-projects {
+  background: var(--card);
+  border-color: var(--bd);
+  font: 600 15px var(--sans) !important;
+}
+#certificates .button-outline:hover, .all-projects:hover {
+  background: color-mix(in srgb, var(--a) 10%, var(--card));
+}
+#certificate-grid .cert-description, #certificate-grid .cert-issuer,
+.experience-intro p, .work-intro > p, .new-repo-note, .certificate-note {
+  font-size: 15px !important;
+  line-height: 1.65;
+}
+.experience-index, .experience-tags span, .interest-chips span,
+#project-grid .project-type, .section-heading .eyebrow, .experience-top .eyebrow,
+.experience-top .section-number {
+  color: var(--a) !important;
+  font: 600 13px/1.5 var(--sans) !important;
+}
+.experience-tags span, .interest-chips span {
+  padding: var(--space-1) var(--space-2);
+  border-color: var(--bd);
+}
+#about .about-copy .text-link {
+  font-size: 16px;
+}
+#lab #out, #lab #cmd, #lab .inl label {
+  font-size: 16px !important;
+}
+#lab #cmd::placeholder {
+  color: #b9c5de;
+  opacity: 1;
+}
+#lab #out .c {
+  color: #65ebd9;
+}
+#lab .sub, #skills .sub, #panel p {
+  color: var(--muted) !important;
+}
+#skills #info, #skills #panel .mono {
+  color: var(--a) !important;
+}
+#project-grid .project-art .art-label, .cert-preview .cert-preview-label {
+  color: #fff;
+  background: #171b35;
+  font: 600 12px/1.5 var(--sans);
+  padding: 4px 8px;
+}
+#project-grid .project-arrow {
+  color: var(--a);
+  border-color: var(--bd);
+}
+#work .project-filters button, #work .project-filters button:hover {
+  background: var(--card);
+}
+#work .project-filters button[aria-pressed="true"] {
+  color: var(--a);
+}
+#work #project-count {
+  color: inherit !important;
+}
+@media (max-width: 680px) {
+  #contact .contact-details > a {
+    padding: var(--space-2);
+    gap: var(--space-1);
+  }
+  #contact .contact-details > a > span:nth-child(2) {
+    font-size: 15px;
+  }
+  #contact .contact-coordinate {
+    position: static;
+    margin-top: var(--space-2);
+    text-align: center;
+  }
+  #contact .contact-panel {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+.site-footer > span, .site-footer > span #year {
+  color: var(--muted) !important;
+  font: 500 13px/1.6 var(--sans) !important;
+}
+#contact .contact-content .button-primary {
+  font-size: 16px;
+}
