@@ -2,13 +2,21 @@ import { connect } from "cloudflare:sockets";
 
 // This transport is limited to the owner's own mailbox.
 export async function sendGmailCode(email, appPassword, code) {
+  const password = appPassword.replace(/\s/g, "");
+  if (!/^[a-zA-Z0-9]{16}$/.test(password)) {
+    throw new Error("gmail-secret-format");
+  }
   const socket = connect({ hostname: "smtp.gmail.com", port: 465 }, { secureTransport: "on" });
   const reader = socket.readable.getReader();
   const writer = socket.writable.getWriter();
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
   let pending = "";
-  const timeout = setTimeout(() => socket.close().catch(() => {}), 12000);
+  let timedOut = false;
+  const timeout = setTimeout(() => {
+    timedOut = true;
+    socket.close().catch(() => {});
+  }, 12000);
 
   async function expect(status) {
     while (true) {
@@ -21,7 +29,11 @@ export async function sendGmailCode(email, appPassword, code) {
       }
       const line = pending.slice(0, lineEnd);
       pending = pending.slice(lineEnd + 2);
-      if (!line.startsWith(String(status))) throw new Error("Gmail rejected the request.");
+      if (!line.startsWith(String(status))) {
+        if (status === 235 && /^(534|535) /.test(line)) throw new Error("gmail-auth");
+        if (/^4\d\d /.test(line)) throw new Error("gmail-temporary");
+        throw new Error("gmail-delivery");
+      }
       if (line[3] === " ") return;
       if (line[3] !== "-") throw new Error("Invalid SMTP response.");
     }
@@ -36,7 +48,7 @@ export async function sendGmailCode(email, appPassword, code) {
     await socket.opened;
     await expect(220);
     await send("EHLO portfolio", 250);
-    const login = btoa("\0" + email + "\0" + appPassword.replace(/\s/g, ""));
+    const login = btoa("\0" + email + "\0" + password);
     await send("AUTH PLAIN " + login, 235);
     await send("MAIL FROM:<" + email + ">", 250);
     await send("RCPT TO:<" + email + ">", 250);
@@ -54,6 +66,9 @@ export async function sendGmailCode(email, appPassword, code) {
       "."
     ];
     await send(message.join("\r\n"), 250);
+  } catch (error) {
+    if (timedOut) throw new Error("gmail-timeout");
+    throw error;
   } finally {
     clearTimeout(timeout);
     reader.releaseLock();
