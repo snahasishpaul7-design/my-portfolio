@@ -376,6 +376,9 @@ async function resetRequest(path, data = {}) {
   });
   const result = await response.json();
   if (response.status === 401) endSession("Session expired. Sign in again.");
+  if (response.status === 503) {
+    throw new Error("Gmail codes are unavailable until an email sender is configured. Your password has not changed.");
+  }
   if (!response.ok) throw new Error(result.error || "Password change is unavailable.");
   return result;
 }
@@ -390,6 +393,15 @@ changePasswordButton.addEventListener("click", () => {
   ownerLoginDialog.removeAttribute("aria-labelledby");
   ownerLoginDialog.showModal();
   currentPassword.focus();
+  resetRequest("status").then(status => {
+    if (!status.enabled && !resetForm.hidden && !resetStatus.textContent) {
+      resetStatus.textContent = "Gmail codes are unavailable until an email sender is configured. Your current password still works.";
+    }
+  }).catch(() => {
+    if (!resetForm.hidden && !resetStatus.textContent) {
+      resetStatus.textContent = "Could not check email delivery. Please try again later.";
+    }
+  });
 });
 document.querySelector("#back-to-login").addEventListener("click", () => ownerLoginDialog.close());
 ownerLoginDialog.addEventListener("close", () => {
