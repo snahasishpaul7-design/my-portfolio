@@ -116,3 +116,38 @@ document.addEventListener('click', event => {
     { scale: 0.97 }, { scale: 1.02, offset: 0.55 }, { scale: 1 }
   ], { duration: 240, easing: 'ease-out' });
 });
+
+const clock = document.querySelector('.clock-face');
+const localTime = document.getElementById('dhaka-time');
+const dhakaTime = new Intl.DateTimeFormat('en-GB', {
+  timeZone: 'Asia/Dhaka', hour: '2-digit', minute: '2-digit', second: '2-digit'
+});
+
+function updateClock() {
+  const current = dhakaTime.format(new Date());
+  const [hour, minute, second] = current.split(':').map(Number);
+  localTime.textContent = current;
+  localTime.dateTime = current;
+  clock.style.setProperty('--hour', (hour * 30 + minute / 2) + 'deg');
+  clock.style.setProperty('--minute', (minute * 6 + second / 10) + 'deg');
+  clock.style.setProperty('--second', second * 6 + 'deg');
+}
+updateClock();
+setInterval(updateClock, 1000);
+
+const copyEmail = document.getElementById('copy-email');
+if (navigator.clipboard?.writeText) {
+  copyEmail.hidden = false;
+  let resetCopy;
+  copyEmail.addEventListener('click', async () => {
+    const email = document.querySelector('#contact a[href^="mailto:"]').href.slice(7);
+    try {
+      await navigator.clipboard.writeText(email);
+      copyEmail.textContent = '✓ Email copied';
+    } catch {
+      copyEmail.textContent = 'Select email below';
+    }
+    clearTimeout(resetCopy);
+    resetCopy = setTimeout(() => { copyEmail.textContent = 'Copy email'; }, 2500);
+  });
+}
