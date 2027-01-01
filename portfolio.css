@@ -909,3 +909,40 @@ body.light {
     height: 46px;
   }
 }
+
+/* Keep the project note and the next heading close together. */
+main > section#work {
+  padding-bottom: var(--space-1) !important;
+}
+main > section#certificates {
+  padding-top: var(--space-1) !important;
+}
+#work .new-repo-note {
+  margin-top: var(--space-1);
+}
+#certificates .credentials-head {
+  margin-bottom: var(--space-2) !important;
+  gap: var(--space-1);
+}
+#cert-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  line-height: 1.1;
+}
+#cert-title .brand-mark {
+  margin: 0;
+  width: 32px;
+  height: 32px;
+  font-size: 15px;
+}
+#certificates .section-subtitle {
+  margin: var(--space-1) 0 0;
+}
+@media (max-width: 520px) {
+  #cert-title {
+    gap: var(--space-1);
+    font-size: clamp(30px, 9vw, 42px);
+  }
+}
