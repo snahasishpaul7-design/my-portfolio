@@ -1063,3 +1063,113 @@ body.light #about .about-university {
     border-top: 1px solid var(--bd);
   }
 }
+
+/* Center native dialogs in the viewport, including after scrolling. */
+dialog.certificate-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overscroll-behavior: contain;
+  background: #17182d;
+  color: #faf9ff;
+  border: 1px solid #615982;
+  border-radius: 24px;
+  box-shadow: 0 24px 80px #05071b80;
+}
+dialog.certificate-dialog::backdrop {
+  background: #0a102468;
+  backdrop-filter: blur(8px);
+}
+.certificate-dialog .certificate-form {
+  padding: clamp(20px, 5vw, 32px);
+}
+.certificate-dialog .dialog-top {
+  align-items: center;
+  gap: var(--space-2);
+}
+.certificate-dialog .dialog-top h2 {
+  margin: 0;
+  font: 700 30px/1.2 var(--display);
+  color: #fff !important;
+}
+.certificate-dialog .dialog-close {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  color: #fff;
+  border-color: #696480;
+  background: #292b45;
+}
+.certificate-dialog .dialog-copy, .certificate-dialog .field-label {
+  font: 400 15px/1.6 var(--sans);
+  color: #d5d7ed;
+}
+.certificate-dialog .field-label {
+  font-weight: 600;
+  color: #fff;
+}
+.certificate-dialog .form-input {
+  font: 400 16px var(--sans);
+  background: #0e1021;
+  color: #fff;
+  border: 1px solid #777597;
+  border-radius: 10px;
+  min-height: 48px;
+}
+.certificate-dialog .form-input:focus {
+  border-color: #c2b2ff;
+  box-shadow: 0 0 0 4px #a78aff30;
+  outline: none !important;
+}
+.certificate-dialog .form-input::placeholder {
+  color: #b8bbd1;
+}
+.certificate-dialog .dialog-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.certificate-dialog .dialog-actions .button {
+  flex: 1;
+  min-height: 46px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.certificate-dialog .button-quiet {
+  color: #fff;
+  background: #292b45;
+  border: 1px solid #696480;
+}
+.certificate-dialog .form-error {
+  color: #ffb1bc;
+  font-size: 14px;
+}
+.certificate-dialog .form-textarea {
+  padding-block: 12px;
+  min-height: 88px;
+}
+.certificate-dialog .dialog-kicker {
+  color: #c2b2ff;
+  font: 600 12px var(--sans);
+}
+#owner-login-dialog .dialog-top h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+#owner-login-dialog .brand-mark {
+  width: 40px;
+  height: 40px;
+  font-size: 18px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .certificate-dialog[open] {
+    animation: dialog-in .2s ease-out;
+  }
+  @keyframes dialog-in {
+    from { translate: 0 8px; scale: .98; }
+    to { translate: 0; scale: 1; }
+  }
+}
