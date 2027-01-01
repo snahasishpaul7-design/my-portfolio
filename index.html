@@ -269,7 +269,7 @@ h1,h2,h3,.section-title{font-weight:600!important;text-shadow:none!important}
   .site-footer{padding-top:20px!important;padding-bottom:20px!important}
 }
 </style>
-<link rel="stylesheet" href="portfolio.css?v=about-1">
+<link rel="stylesheet" href="portfolio.css?v=skills-1">
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
 <script defer src="visual.js?v=3"></script>
@@ -347,7 +347,7 @@ window.addEventListener('scroll',()=>document.querySelector('.site-header')?.cla
   <canvas id="net" class="reveal"></canvas>
   <div id="skills-fallback" aria-hidden="true"><span>Streamlit</span><span>SQL</span><span>Plotly</span><span>Pandas</span><span>Linux Basic</span><span>NumPy</span><span>OpenCV</span><span>Matplotlib</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>GitHub</span></div>
   <div id="info">&gt; hover a skill...</div>
-  <div id="panel"><div><b id="pn" class="mono">Select a node</b><p id="pd" style="color:var(--muted);margin-top:6px">Click any node to see details. Drag one and let go: it springs back on its elastic connectors.</p></div><div><span class="mono" style="color:var(--a)">proficiency</span><div class="bar"><i id="pb"></i></div><p id="pp" class="mono" style="margin-top:8px;color:var(--muted)">0%</p></div></div>
+  <div id="panel"><div><b id="pn" class="mono">Select a node</b><p id="pd" style="color:var(--muted);margin-top:6px">Click any node to see details. Drag one and let go: it springs back on its elastic connectors.</p></div><div><span class="mono" style="color:var(--a)">Proficiency</span><div class="bar" id="skill-bar" hidden><i id="pb"></i></div><p id="pp" aria-live="polite" style="margin-top:8px;color:var(--muted)">Choose a skill to see my experience.</p></div></div>
 </section>
 
 <section class="work section-shell section-pad" id="work" aria-labelledby="work-title">
@@ -524,10 +524,10 @@ document.querySelectorAll('.card').forEach(c=>{
 /* ---------- Skills constellation (elastic springs, pulses, click for details) ---------- */
 const net=document.getElementById('net'),nc=net.getContext('2d');
 const skills=[
-  ['Streamlit','Python data apps'],['SQL','Querying and filtering data'],['Plotly','Interactive charts'],
-  ['Pandas','Data analysis'],['Linux Basic','Command line fundamentals'],['NumPy','Numerical computing'],
-  ['OpenCV','Computer vision basics'],['Matplotlib','Charts & visualization'],['HTML','Web page structure'],
-  ['CSS','Web styling & layout'],['JavaScript','Web interactivity'],['GitHub','Code hosting & collaboration']
+  ['Streamlit','Python data apps',75],['SQL','Querying and filtering data'],['Plotly','Interactive charts'],
+  ['Pandas','Data analysis',75],['Linux Basic','Command line fundamentals',65],['NumPy','Numerical computing',72],
+  ['OpenCV','Computer vision basics',66],['Matplotlib','Charts & visualization',73],['HTML','Web page structure',78],
+  ['CSS','Web styling & layout',76],['JavaScript','Web interactivity',78],['GitHub','Code hosting & collaboration',72]
 ]
 // Connections between related skills, indexed in the same order as the skills above.
 const links=[[0,3],[0,1],[1,2],[1,3],[2,3],[3,4],[3,5],[3,7],[4,11],[5,6],[5,7],[6,7],[7,8],[7,9],[8,9],[9,10],[10,11],[3,11],[5,11]];
@@ -547,7 +547,7 @@ net.addEventListener('mousemove',e=>{
   hover=pick(x,y);net.style.cursor=hover>=0?'grab':'crosshair';
   document.getElementById('info').textContent=hover>=0?`> ${skills[hover][0]}: ${skills[hover][1]}`:'> hover a skill...';
 });
-net.addEventListener('mousedown',e=>{drag=hover;if(hover>=0){sel=hover;showSel();}});
+net.addEventListener('mousedown',e=>{drag=hover=pick(...nPos(e));if(hover>=0){sel=hover;showSel();}});
 addEventListener('mouseup',()=>drag=-1);
 net.addEventListener('mouseleave',()=>{hover=-1;drag=-1});
 net.addEventListener('touchstart',e=>{const[x,y]=nPos(e);drag=hover=pick(x,y);if(hover>=0){sel=hover;showSel();}},{passive:true});
@@ -556,6 +556,12 @@ net.addEventListener('touchend',()=>drag=-1);
 function showSel(){
   document.getElementById('pn').textContent=skills[sel][0];
   document.getElementById('pd').textContent=skills[sel][1];
+  const score = skills[sel][2];
+  document.getElementById('skill-bar').hidden = score === undefined;
+  document.getElementById('pb').style.width = (score ?? 0) + '%';
+  document.getElementById('pp').textContent = score === undefined
+    ? skills[sel][0] === 'SQL' ? 'Practiced SQL queries' : 'Used in the Superstore dashboard'
+    : score + '%';
 }
 setInterval(()=>{if(links.length)pulses.push({l:links[Math.random()*links.length|0],t:0});},350);
 function nloop(){
