@@ -6,7 +6,7 @@
 
 [About me](https://snahasishpaul7-design.github.io/my-portfolio/#about) · [Skills](https://snahasishpaul7-design.github.io/my-portfolio/#skills) · [Projects](https://snahasishpaul7-design.github.io/my-portfolio/#work) · [Certificates](https://snahasishpaul7-design.github.io/my-portfolio/#certificates) · [Contact](https://snahasishpaul7-design.github.io/my-portfolio/#contact)
 
-I’m an aspiring **Machine Learning Engineer**. My goal is to use deep learning to build AI applications that solve real-world problems. I’m building that foundation with Python and SQL. In my [Superstore Sales Dashboard](https://github.com/snahasishpaul7-design/superstore-sales-dashboard), I explore how sales and profit vary by region, category and month.
+I'm a Computer Science and Engineering student passionate about Data Analytics, Machine Learning, and building intelligent solutions to real-world problems. I’m building my skills with Python and SQL. In my [Superstore Sales Dashboard](https://github.com/snahasishpaul7-design/superstore-sales-dashboard), I explore how sales and profit vary by region, category and month.
 
 ## Projects
 
